@@ -1,8 +1,10 @@
 # Project roadmap and live status
 
-**Last repository audit:** 21 November 2026. This roadmap is a maintained snapshot, not a substitute for inspecting the current branch, code and Actions state. The README owns the automatically refreshed contribution totals; do not duplicate changing counts here.
+**Last repository audit:** 9 December 2026. This roadmap is a maintained snapshot, not a substitute for inspecting the current branch, code and Actions state. The README owns the automatically refreshed contribution totals; do not duplicate changing counts here.
 
 ## Current state
+
+On 9 December 2026, the owner refresh history showed 16 successful scheduled runs from 22 November through 8 December. The latest successful run was [48070253013](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/48070253013). External consumer and GitHub-hosted playback remain unverified.
 
 ### Implemented and verified
 
