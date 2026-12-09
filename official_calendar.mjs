@@ -105,38 +105,101 @@ export function normaliseContributionResponses(responses, {login, asOf, fetchedA
   };
 }
 
-export async function fetchOfficialCalendar({login, asOf = new Date().toISOString().slice(0, 10), token, fetchImpl = fetch}) {
+const MAX_ATTEMPTS = 3;
+const MAX_DELAY = 30_000;
+const defaultSleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+function retryDelay(headers, now) {
+  const retry = headers?.get?.('retry-after');
+  const reset = headers?.get?.('x-ratelimit-remaining') === '0'
+    ? headers?.get?.('x-ratelimit-reset') : null;
+  const delays = [0];
+  if (retry != null && retry !== '') {
+    const ms = /^\d+(?:\.\d+)?$/.test(retry)
+      ? Number(retry) * 1000 : Date.parse(retry) - now;
+    if (!Number.isFinite(ms)) return Infinity;
+    delays.push(ms);
+  }
+  if (reset != null && reset !== '') {
+    if (!/^\d+$/.test(reset)) return Infinity;
+    delays.push(Number(reset) * 1000 - now);
+  }
+  return Math.max(...delays);
+}
+
+function isRateError(error) {
+  return error?.type === 'RATE_LIMITED' ||
+    error?.extensions?.type === 'RATE_LIMITED' ||
+    (typeof error?.message === 'string' && /rate limit|secondary rate|abuse detection/i.test(error.message));
+}
+
+async function fetchWindow({login, from, to, token, fetchImpl, sleep, now, random}) {
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20_000);
+    let failure, retryable = false, wait = 0;
+    try {
+      let response;
+      try {
+        response = await fetchImpl('https://api.github.com/graphql', {
+          method: 'POST', redirect: 'error',
+          headers: {'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json', 'User-Agent': 'GitHub-Constellation'},
+          body: JSON.stringify({query: QUERY, variables: {
+            login, from: from + 'T00:00:00Z', to: to + 'T23:59:59Z',
+          }}),
+          signal: controller.signal,
+        });
+      } catch (error) {
+        failure = error?.name === 'AbortError' ? 'GitHub GraphQL request timed out' : 'Unable to fetch GitHub contribution calendar';
+        retryable = true;
+      }
+      if (response) {
+        const status = Number(response.status);
+        if (!response.ok) {
+          failure = 'GitHub GraphQL request failed (HTTP ' + status + ')';
+          const limited = response.headers?.get?.('x-ratelimit-remaining') === '0' ||
+            response.headers?.get?.('retry-after') != null;
+          retryable = status === 429 || (status === 403 && limited) || (status >= 500 && status <= 599);
+          wait = retryDelay(response.headers, now());
+        } else {
+          let data;
+          try { data = await response.json(); }
+          catch (error) {
+            failure = error?.name === 'AbortError' ? 'GitHub GraphQL request timed out' : 'GitHub returned an invalid JSON response';
+            retryable = error?.name === 'AbortError';
+          }
+          if (!failure) {
+            if (!isObject(data)) failure = 'GitHub returned an invalid JSON response';
+            else if (Array.isArray(data.errors) && data.errors.length) {
+              failure = 'GitHub GraphQL reported an error';
+              retryable = data.errors.every(isRateError);
+              wait = retryDelay(response.headers, now());
+            } else return data;
+          }
+        }
+      }
+    } finally {
+      clearTimeout(timeout);
+    }
+    if (!retryable || attempt === MAX_ATTEMPTS) throw Error(failure);
+    const backoff = 1000 * 2 ** (attempt - 1) + Math.floor(random() * 500);
+    const delay = Math.max(backoff, wait);
+    if (delay > MAX_DELAY) throw Error('GitHub rate-limit wait exceeds retry budget; retry later');
+    await sleep(delay);
+  }
+  throw Error('GitHub GraphQL retry budget exhausted');
+}
+
+export async function fetchOfficialCalendar({login, asOf = new Date().toISOString().slice(0, 10), token, fetchImpl = fetch, sleep = defaultSleep, now = Date.now, random = Math.random}) {
   validateLogin(login);
   const currentUTC = new Date().toISOString().slice(0, 10);
   dateMillis(asOf);
   if (asOf > currentUTC) throw Error('Cannot collect contributions from a future date');
   if (typeof token !== 'string' || !token.trim()) throw Error('GITHUB_TOKEN or GH_TOKEN is required for official collection');
-  const windows = queryWindows(asOf), responses = [];
-  for (const {from, to} of windows) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 20_000);
-    try {
-      const response = await fetchImpl('https://api.github.com/graphql', {
-        method: 'POST',
-        headers: {'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json',
-          'Content-Type': 'application/json', 'User-Agent': 'GitHub-Constellation'},
-        body: JSON.stringify({query: QUERY, variables: {
-          login, from: from + 'T00:00:00Z', to: to + 'T23:59:59Z',
-        }}),
-        signal: controller.signal,
-      });
-      if (!response.ok) throw Error('GitHub GraphQL request failed (HTTP ' + Number(response.status) + ')');
-      const data = await response.json();
-      if (!isObject(data)) throw Error('GitHub returned an invalid JSON response');
-      responses.push(data);
-    } catch (error) {
-      if (error.name === 'AbortError') throw Error('GitHub GraphQL request timed out');
-      // Never expose a token, response body, or raw GraphQL error details in logs.
-      if (error.message?.startsWith('GitHub ')) throw error;
-      throw Error('Unable to fetch GitHub contribution calendar');
-    } finally {
-      clearTimeout(timeout);
-    }
+  const responses = [];
+  for (const {from, to} of queryWindows(asOf)) {
+    responses.push(await fetchWindow({login, from, to, token, fetchImpl, sleep, now, random}));
   }
   return normaliseContributionResponses(responses, {login, asOf, fetchedAt: new Date().toISOString()});
 }
