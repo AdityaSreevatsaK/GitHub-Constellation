@@ -29,4 +29,4 @@ Keep synthetic fixtures labelled. Do not claim their values are personal GitHub 
 
 ## Licensing
 
-This repository currently has no selected licence. Do not assume code reuse rights or add a licence without the owner's explicit decision.
+The project is licensed under the [MIT licence](LICENSE). Contributions are subject to that licence. Third-party marks and GitHub account data remain subject to their respective rights and terms.

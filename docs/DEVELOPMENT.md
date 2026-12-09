@@ -23,7 +23,7 @@ git status --short --branch
 The Node suite has no dependencies. Install the optional Python tools once before running GIF tests or browser smoke:
 
 ~~~powershell
-py -3 -m pip install pillow playwright
+py -3 -m pip install -r requirements-gif.txt
 py -3 -m playwright install chromium
 ~~~
 
@@ -43,7 +43,7 @@ The browser smoke uses Chromium at 390px and 1280px widths. It exercises the syn
 node export.mjs
 node export.mjs --input fixtures/streak-demo.json --out assets/stress --label "SYNTHETIC STREAK STRESS TEST"
 
-py -3 -m pip install pillow playwright
+py -3 -m pip install -r requirements-gif.txt
 py -3 -m playwright install chromium
 py -3 export_gif.py
 py -3 -m unittest tests/test_gif.py -v
@@ -120,3 +120,5 @@ Generated workflow commits use GITHUB_TOKEN and may not trigger other workflows.
 - Rate limit or transient network failure: the collector retries transient and explicit rate-limit failures within a bounded budget; rerun later if the server requires a longer wait.
 - Missing GIFs: install Pillow, Playwright and Chromium, then run export_gif.py.
 - GIF appears static on GitHub: proxy playback has not been independently confirmed. Use the native GIF and provide a still SVG fallback.
+
+Workflow Action references are pinned to verified full commit SHAs; requirements-gif.txt pins observed working versions of Pillow, Playwright and greenlet, but does not constitute a complete hash-verified transitive dependency lock. Generation and publication are separate jobs. If a non-force publisher push loses a race with a newer master commit, rerun generation against the current master rather than force-pushing or reusing stale artifacts.

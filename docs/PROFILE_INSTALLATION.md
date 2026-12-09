@@ -8,62 +8,23 @@ It does **not** commit or push files. A consumer workflow must explicitly grant 
 
 There is no versioned release tag yet. For a production consumer, pin uses to a reviewed full commit SHA rather than following master. Update that SHA only after reviewing a new release/commit.
 
-## Example consumer workflow
+## Isolated consumer verification (recommended first)
 
-Create .github/workflows/constellation.yml in the repository where the images should live:
+Create a separate disposable repository, not your GitHub profile repository. Copy [consumer-smoke.yml](../examples/consumer-smoke.yml) to .github/workflows/constellation-smoke.yml on its default branch. The workflow is manual, uses only contents: read, and tests all SVG variants, one GIF, obsolete-variant replacement, token refusal and preservation of previous output. Download the generated-only artifact from the run to inspect it. No repository contents are committed by this workflow.
 
-~~~yaml
-name: Refresh GitHub Constellation
+The sample references a reviewed full commit SHA rather than master. Review and update it once a newer revision has been accepted. A separate repository run remains necessary to verify external token and installation behaviour.
 
-on:
-  workflow_dispatch:
-  schedule:
-    - cron: '17 2 * * *'
+## Optional publication
 
-permissions:
-  contents: write
+For a permanent profile or repository, keep generation in a read-only job with checkout credentials disabled, upload only the validated generated files, and create a dependent publisher with contents: write. Download the artifact, enforce the exact expected inventory, validate file types and the dedicated output path, and commit only those files with a non-force push. Do not execute artifact data. Schedule the consumer workflow only after validating its manual run. The project owner and synthetic workflows provide working patterns for this split.
 
-concurrency:
-  group: profile-constellation
-  cancel-in-progress: false
-
-jobs:
-  update:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Render official contribution calendar
-        uses: AdityaSreevatsaK/GitHub-Constellation@<REVIEWED_40_CHARACTER_COMMIT_SHA>
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          username: YOUR_GITHUB_USERNAME
-          design: comet
-          theme: night
-          output-dir: assets/constellation
-          gif: 'true'
-      - name: Commit changed images
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- assets/constellation/
-          if git diff --cached --quiet; then
-            echo "No changes"
-          else
-            git commit -m "chore: refresh constellation"
-            git push origin HEAD
-          fi
-~~~
-
-The example requires the consumer to replace the SHA and username. The Action itself only writes to the workspace; the final step is the consumer's explicit publication step.
-
-Embed the resulting asset in the README:
+Embed a published asset in your own README, for example:
 
 ~~~markdown
 ![My GitHub Constellation](assets/constellation/comet-night.gif)
 ~~~
 
-For reduced motion or a still image, use assets/constellation/comet-night-still.svg.
+For reduced motion use assets/constellation/comet-night-still.svg. The consumer chooses where to publish the generated files.
 
 ## Action inputs and outputs
 
@@ -94,7 +55,7 @@ The token must be accepted by GitHub GraphQL for the requested user. The owner w
 
 GitHub's [GraphQL documentation](https://docs.github.com/en/graphql/reference/users#contributionscollection) states that private and internal repository contributions require the optional read:user scope. The user must also enable private contribution counts in their GitHub settings. A repository GITHUB_TOKEN is not a user-authorised token with that OAuth scope, so use it for public/API-visible output only. If a consumer needs private-inclusive counts, supply an appropriately authorised user token with read:user through repository or organisation secrets and verify the result. Set allow-user-token: 'true' only after understanding that derived daily counts may be public. Never put a literal token in workflow YAML or command-line arguments.
 
-The Action only needs to read the contribution calendar. The calling workflow needs contents: write only because the example commits generated files. Keep those permissions separate in your own workflow design.
+The Action only needs to read the contribution calendar. Grant contents: write only to a separate publication job if you choose to commit generated files.
 
 ## Local CLI alternative
 
@@ -116,4 +77,4 @@ Use the repository token by default. Never publish private-derived activity with
 
 The owner-calendar workflow in GitHub-Constellation updates only that repository's assets and README summary. It does not publish into a consumer's profile. Scheduled GitHub Actions may run later than the configured cron time. A failed collection stops the workflow before replacing the previous committed assets.
 
-No licence or stable release has been selected. Review the licence and pin a reviewed commit SHA before recommending this Action for general reuse.
+The [MIT licence](../LICENSE) is included. A stable release has not yet been published; pin a reviewed full commit SHA.

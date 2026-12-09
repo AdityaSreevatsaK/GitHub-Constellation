@@ -112,7 +112,7 @@ Use these as the current baseline, then re-check them before relying on them:
 | Composite GitHub Action | Implemented | Smoke-tested in this repository; no stable release tag |
 | Owner scheduled refresh | Implemented | Updates only this repository's public assets and marked README summary |
 | Installation in the owner's profile repository | Not implemented | Must remain a separate, explicit decision |
-| Licence and versioned public release | Not selected | Do not assume reuse rights or publish a release |
+| MIT licence | Selected and included | Versioned public release still requires owner approval |
 | Private contribution completeness | Not guaranteed | Depends on GitHub visibility and token authorisation |
 
 The latest account totals are intentionally maintained in the README by automation. Do not copy a changing total into these instructions.
