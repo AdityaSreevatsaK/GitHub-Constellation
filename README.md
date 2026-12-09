@@ -145,4 +145,4 @@ Next milestones: GitHub-hosted animation playback review, external consumer acce
 
 The migration excludes unrelated Studio concepts and obsolete radial/clustered/calendar prototype art. The original [draft PR #1](https://github.com/AdityaSreevatsaK/GitHub-Activity-Studio/pull/1) is retained as migration provenance.
 
-**Licence:** Not yet selected by the owner. Do not assume permission to reuse publicly until a licence is published.
+**Licence:** [MIT](LICENSE). A versioned Action release has not yet been published.

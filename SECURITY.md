@@ -18,12 +18,12 @@ Report security issues privately through GitHub's private vulnerability reportin
 - Do not fetch arbitrary URLs supplied by input data.
 - Never convert synthetic fixtures into a personalised fallback after API failure.
 - API-visible contribution totals may not include all private activity. Avoid publishing private repository names or claiming completeness beyond the token and account settings.
-- The owner workflow uses contents: write only to commit its public preview assets and README summary to this repository. The reusable Action itself does not push.
+- Read-only owner and synthetic generation jobs do not persist checkout credentials. Separate write-enabled publishers validate a fixed generated-only artifact and do not install renderer dependencies. Publication uses non-force pushes so a newer master cannot be overwritten. The reusable Action itself does not push.
 - Keep dependencies and GitHub Action references reviewed. Prefer immutable SHA pins for third-party Actions in consumer workflows.
 - Do not add trackers, analytics, remote fonts or untrusted runtime scripts.
 
 ## Current limitations
 
-The collector has a 20-second timeout per GraphQL request and fails closed, but it does not yet retry transient failures or implement rate-limit backoff. The Action is smoke-tested in the owner repository; broader external-consumer and token-scope testing remains on the roadmap.
+The collector has a 20-second timeout per attempt, bounded transient retries and rate-limit backoff, and fails closed. The Action is smoke-tested in the owner repository; broader external-consumer and token-scope testing remains on the roadmap.
 
 The consumer Action requires a dedicated output directory, rejects symlink components and existing unrelated entries, stages all assets before replacing the directory, and cleans the per-invocation temporary snapshot on completion. It rejects non-default tokens unless the consumer explicitly opts in. This assumes a trusted runner with no concurrent writer to the same output directory; it does not establish a sandbox against arbitrary code in the calling workflow.

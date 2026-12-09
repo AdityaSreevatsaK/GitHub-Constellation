@@ -16,7 +16,7 @@ On 9 December 2026, the owner refresh history showed 16 successful scheduled run
 - Reusable composite Action with validated input and safe workspace output paths.
 - Owner-only daily preview workflow, including real Action smoke, twelve SVGs, six 16-second GIFs and README count/timestamp refresh.
 - CI currently covers 47 Node tests, five Python GIF tests, Chromium desktop/mobile smoke and SVG reproducibility.
-- The live GitHub profile repository has not been modified. No licence, release tag or stable Action version has been selected.
+- The live GitHub profile repository has not been modified. MIT licence selected; no release tag or stable Action version has been published.
 
 ### Partially verified
 
@@ -28,7 +28,7 @@ On 9 December 2026, the owner refresh history showed 16 successful scheduled run
 
 - Installation or automated commits in the owner's separate profile repository.
 - Extended live rate-limit acceptance beyond offline regression tests.
-- A versioned public Action release/tag and licence.
+- A versioned public Action release/tag.
 - Configurable Action as-of date or arbitrary date range. The local collector supports --as-of only.
 
 ### Deprecated or historical
@@ -75,7 +75,7 @@ On 9 December 2026, the owner refresh history showed 16 successful scheduled run
 
 ## Priority 4: public release decision
 
-- Owner chooses and adds a licence before inviting reuse.
+- MIT licence selected; verify the licence file and distribution notices before release.
 - Select a stable Action version/tag and document a SHA-pinned consumer example.
 - Confirm SECURITY.md reporting path and contributor expectations.
 - Publish a release only after explicit owner approval.
@@ -88,4 +88,4 @@ At the start of each task, inspect Git status, branch, recent commits, current s
 
 ## Consumer-hardening branch acceptance
 
-Implemented on the proposed branch: bounded retries, dedicated output directory validation, staging and rollback on replacement failure, unique temporary snapshots, strict GIF flags and opt-in for non-default tokens. Regression tests are included; do not mark these shipped or consumer-verified until CI and review pass. Dependency lock/pinning, read/write job separation, external consumer installation and real README playback remain separate gates.
+Merged in PR #3: bounded retries, dedicated output directory validation, staging and rollback on replacement failure, unique temporary snapshots, strict GIF flags and opt-in for non-default tokens. Regression tests passed before merge. This release-governance change adds Action SHA pins, tested direct dependency version pins, separate read-only generation/write-enabled publisher jobs, and a consumer-smoke workflow and external example. Full hash-verified transitive locking, production workflow execution, independent external installation and actual GitHub README playback remain acceptance gates.

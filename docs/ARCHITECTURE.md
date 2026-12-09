@@ -91,7 +91,7 @@ The exact latest run status must be checked in GitHub Actions before reporting i
 
 - Tokens exist only in Action environment variables or local shell environment.
 - No raw official snapshot or private repository names are published.
-- The owner workflow has contents: write because it commits public assets to this repository. The composite Action itself does not push.
+- Owner and synthetic generation use contents: read and checkout without persisted credentials. Separate publishers use contents: write only after generation succeeds. They accept fixed asset inventories, validate them with a standard-library script, and push without force. The composite Action itself does not push.
 - Action output paths are relative, checked against workspace traversal and symlinks.
 - SVG/HTML labels and links are escaped or validated by the renderer.
 - GitHub documents that private/internal contributions require the optional read:user scope and the account's private-contribution visibility setting. The owner workflow uses repository GITHUB_TOKEN, not a user-authorised token with that scope, so its output must be treated as public/API-visible. The collector does not currently query hasAnyRestrictedContributions and cannot detect omitted private activity. Do not overstate completeness.
@@ -102,6 +102,6 @@ The exact latest run status must be checked in GitHub Actions before reporting i
 2. The owner Action and workflow are tested in this repository. A clean external consumer repository and multiple account/token configurations still need end-to-end acceptance.
 3. The collector fails closed after bounded retries; waits longer than 30 seconds are not attempted.
 4. The browser gallery is synthetic-only. Real account previews are generated through the CLI/Action pipeline.
-5. No licence or versioned Action release has been selected. A public repository is not automatically an open-source licence.
+5. MIT licence included; no versioned Action release has been published.
 
-The proposed consumer-hardening implementation uses action-output.mjs and publish-action.mjs to verify a complete staged inventory and replace a dedicated workspace output directory, rolling back on replacement failure. The default token is required unless the consumer opts in to a different token; derived counts retain api_visible provenance. Publication permission separation and live consumer checks remain outstanding.
+The consumer-hardening implementation uses action-output.mjs and publish-action.mjs to verify a complete staged inventory and replace a dedicated workspace output directory, rolling back on replacement failure. The default token is required unless the consumer opts in to a different token; derived counts retain api_visible provenance. Publication permission separation is implemented; live independent consumer checks remain outstanding.

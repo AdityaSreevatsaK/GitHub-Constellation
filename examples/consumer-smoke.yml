@@ -1,0 +1,77 @@
+# Copy this file into a fresh sandbox repository at .github/workflows/constellation-smoke.yml.
+# This reviewed pre-release commit predates the release-governance change;
+# update the full SHA after reviewing a later accepted revision.
+name: Independent Constellation consumer smoke
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Collect all SVG variants using a read-only repository token
+        uses: AdityaSreevatsaK/GitHub-Constellation@6f2ae0eb7338ef357a0e0247740422ad437a2eee
+        with:
+          token: ${{ github.token }}
+          design: all
+          theme: both
+          output-dir: sandbox-output
+          gif: 'false'
+      - name: Verify SVG-only inventory
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          root = Path('sandbox-output')
+          expected = {f'{d}-{t}-{v}.svg' for d in ('comet','cartographer','starforge') for t in ('night','paper') for v in ('still','animated')}
+          assert {p.name for p in root.iterdir()} == expected
+          for p in root.iterdir():
+              assert ET.parse(p).getroot().attrib['data-source'] == 'github_contribution_calendar'
+          PY
+      - name: Exercise GIF-enabled generation and stale-variant replacement
+        uses: AdityaSreevatsaK/GitHub-Constellation@6f2ae0eb7338ef357a0e0247740422ad437a2eee
+        with:
+          token: ${{ github.token }}
+          design: comet
+          theme: night
+          output-dir: sandbox-output
+          gif: 'true'
+      - name: Verify exact replacement, native GIF and save checksums
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          root = Path('sandbox-output')
+          assert {p.name for p in root.iterdir()} == {'comet-night-still.svg','comet-night-animated.svg','comet-night.gif'}
+          with Image.open(root / 'comet-night.gif') as image:
+              assert image.size == (720,234)
+              assert image.n_frames >= 8
+              assert sum((image.seek(i) or image.info['duration']) for i in range(image.n_frames)) == 16000
+          PY
+          sha256sum sandbox-output/* > "$RUNNER_TEMP/constellation-before.sha256"
+      - name: Confirm non-default token refusal
+        id: rejected
+        continue-on-error: true
+        uses: AdityaSreevatsaK/GitHub-Constellation@6f2ae0eb7338ef357a0e0247740422ad437a2eee
+        with:
+          token: intentionally-invalid-test-token
+          output-dir: sandbox-output
+          gif: 'false'
+      - name: Verify rejection and preservation of prior assets
+        env:
+          REJECTED: ${{ steps.rejected.outcome }}
+        run: |
+          test "$REJECTED" = failure
+          sha256sum -c "$RUNNER_TEMP/constellation-before.sha256"
+      - name: Upload validated preview files only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: constellation-consumer-preview
+          path: sandbox-output/
+          if-no-files-found: error
+          retention-days: 7
