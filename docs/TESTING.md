@@ -34,7 +34,7 @@ The CI archive check parses 24 synthetic SVGs and, when present, twelve official
 
 ## Verified workflow evidence
 
-- Quality gate [run 44329856067](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/44329856067) passed on 18 November 2026: 42/42 Node tests, 5/5 Python tests, Chromium desktop/mobile smoke and 24 synthetic plus 12 official SVG validation.
+- Quality gate [run 44329856067](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/44329856067) passed on 18 November 2026: 42/47 Node tests, 5/5 Python tests, Chromium desktop/mobile smoke and 24 synthetic plus 12 official SVG validation.
 - Latest scheduled owner refresh at the 9 December audit, [run 48070253013](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/48070253013), completed successfully on 8 December 2026. It collected official data, exercised the composite Action, rendered and validated all official assets, refreshed README statistics and committed the outputs.
 - Earlier scheduled refreshes [run 44717177984](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/44717177984) and [run 44506254424](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/44506254424) also succeeded.
 
@@ -48,3 +48,5 @@ These are point-in-time results. Always inspect the latest run for the current c
 - A successful GIF decode and 16-second duration do not prove GitHub's image proxy displays animation. Human visual inspection on the actual README is still required.
 
 Never report skipped or unexecuted checks as passed. Distinguish unit tests, browser smoke, real API workflow integration and manual GitHub visual review.
+
+New branch regression cases cover transient HTTP and GraphQL rate errors, retry ceilings, token opt-in, invalid flags, symlink and unrelated-file refusal, and complete staged replacement. External consumer acceptance remains unverified until exercised independently.

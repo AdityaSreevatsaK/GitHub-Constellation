@@ -67,7 +67,7 @@ SVG output is self-contained and uses a 1200 by 390 viewBox. Native GIF output d
 
 ## Official collection and automation
 
-official_calendar.mjs sends two sequential GraphQL requests to api.github.com/graphql. The first covers 14 days and the second covers the remainder of the 53-week calendar window, keeping each request below a one-year range. Each request has a 20-second timeout. The collector validates returned login, ISO dates, weekday, non-negative integer counts, contribution-level consistency, duplicates and complete coverage. Missing or malformed days fail closed. There is no retry or rate-limit backoff implementation yet.
+official_calendar.mjs sends two sequential GraphQL requests to api.github.com/graphql. The first covers 14 days and the second covers the remainder of the 53-week calendar window, keeping each request below a one-year range. Each request has a 20-second timeout. The collector validates returned login, ISO dates, weekday, non-negative integer counts, contribution-level consistency, duplicates and complete coverage. Missing or malformed days fail closed. Transient failures and explicit rate-limit responses receive up to three attempts per window; waits above 30 seconds fail closed.
 
 collect-contributions.mjs reads GH_TOKEN or GITHUB_TOKEN from the environment. It writes the v2 snapshot to a local path, normally local-output/, which is ignored by Git. The token and raw snapshot are not committed.
 
@@ -81,7 +81,7 @@ update_readme_stats.mjs accepts only a valid v2 snapshot and exactly one ordered
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
-| tests.yml | master/feature branch pushes, pull requests, manual | 42 Node checks, five Python GIF tests, synthetic gallery browser smoke and SVG reproducibility |
+| tests.yml | master/feature branch pushes, pull requests, manual | 47 Node checks, five Python GIF tests, synthetic gallery browser smoke and SVG reproducibility |
 | generate-gifs.yml | relevant master changes or manual | Regenerate six synthetic stress GIFs |
 | owner-calendar.yml | daily schedule, manual, selected master source changes | Refresh owner official assets and README totals |
 
@@ -100,6 +100,8 @@ The exact latest run status must be checked in GitHub Actions before reporting i
 
 1. GitHub image proxy playback of the embedded GIFs has not been independently inspected in the live README. Native GIF files and durations are validated; static SVGs remain available.
 2. The owner Action and workflow are tested in this repository. A clean external consumer repository and multiple account/token configurations still need end-to-end acceptance.
-3. The collector times out and fails closed but does not retry or back off on rate limits or transient network failures.
+3. The collector fails closed after bounded retries; waits longer than 30 seconds are not attempted.
 4. The browser gallery is synthetic-only. Real account previews are generated through the CLI/Action pipeline.
 5. No licence or versioned Action release has been selected. A public repository is not automatically an open-source licence.
+
+The proposed consumer-hardening implementation uses action-output.mjs and publish-action.mjs to verify a complete staged inventory and replace a dedicated workspace output directory, rolling back on replacement failure. The default token is required unless the consumer opts in to a different token; derived counts retain api_visible provenance. Publication permission separation and live consumer checks remain outstanding.

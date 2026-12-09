@@ -32,7 +32,7 @@ Validation rejects:
 7. Invalid or future as-of dates.
 8. A snapshot whose displayed total does not match the daily counts when parsed by the renderer.
 
-The GraphQL request has a 20-second timeout per window. Failures stop the collection. There is currently no automatic retry, rate-limit backoff or stale-cache fallback. Do not claim otherwise.
+The GraphQL request has a 20-second timeout per window. Failures stop the collection. Transient HTTP/network failures and explicit rate-limit errors receive up to three attempts per window with bounded backoff; waits above 30 seconds fail closed. There is no stale-cache fallback. Do not claim otherwise.
 
 The collector uses GitHub's returned calendar date as canonical. Do not convert it through local time and shift a day. It validates weekday against the UTC calendar date.
 

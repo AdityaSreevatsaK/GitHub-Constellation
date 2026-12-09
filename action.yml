@@ -30,6 +30,11 @@ inputs:
     required: false
     default: 'true'
 
+  allow-user-token:
+    description: Explicitly permit non-default tokens which may expose private-derived activity counts
+    required: false
+    default: 'false'
+
 outputs:
   output-dir:
     description: Absolute output path in workspace
@@ -52,40 +57,66 @@ runs:
         INPUT_DESIGN: ${{ inputs.design }}
         INPUT_THEME: ${{ inputs.theme }}
         INPUT_OUTPUT_DIR: ${{ inputs.output-dir }}
+        INPUT_GIF: ${{ inputs.gif }}
+        INPUT_ALLOW_USER_TOKEN: ${{ inputs.allow-user-token }}
+        INPUT_TOKEN: ${{ inputs.token }}
+        DEFAULT_TOKEN: ${{ github.token }}
       run: node "$GITHUB_ACTION_PATH/validate-action.mjs"
+    - name: Create isolated temporary workspace
+      id: stage
+      shell: bash
+      run: |
+        stage=$(mktemp -d "$RUNNER_TEMP/constellation.XXXXXXXX")
+        printf 'dir=%s\n' "$stage" >> "$GITHUB_OUTPUT"
     - name: Read authenticated official contribution days
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}
         CONSTELLATION_USER: ${{ steps.validate.outputs.username }}
-      run: node "$GITHUB_ACTION_PATH/collect-contributions.mjs" --username "$CONSTELLATION_USER" --out "$RUNNER_TEMP/constellation-official.json"
+        STAGE: ${{ steps.stage.outputs.dir }}
+      run: node "$GITHUB_ACTION_PATH/collect-contributions.mjs" --username "$CONSTELLATION_USER" --out "$STAGE/official.json"
     - name: Render static and animated SVG
       shell: bash
       env:
-        OUTPUT_DIR: ${{ steps.validate.outputs.output_dir }}
+        STAGE: ${{ steps.stage.outputs.dir }}
         DESIGN: ${{ steps.validate.outputs.design }}
         THEME: ${{ steps.validate.outputs.theme }}
-      run: node "$GITHUB_ACTION_PATH/export.mjs" --input "$RUNNER_TEMP/constellation-official.json" --out "$OUTPUT_DIR" --design "$DESIGN" --theme "$THEME"
+      run: node "$GITHUB_ACTION_PATH/export.mjs" --input "$STAGE/official.json" --out "$STAGE/assets" --design "$DESIGN" --theme "$THEME"
     - name: Set up Python
-      if: inputs.gif == 'true'
+      if: steps.validate.outputs.gif == 'true'
       uses: actions/setup-python@v5
       with:
         python-version: '3.11'
     - name: Install GIF dependencies
-      if: inputs.gif == 'true'
+      if: steps.validate.outputs.gif == 'true'
       shell: bash
       run: |
         python -m pip install --disable-pip-version-check "pillow>=10,<13" "playwright>=1.48,<2"
         python -m playwright install --with-deps chromium
     - name: Render 16-second native GIF
-      if: inputs.gif == 'true'
+      if: steps.validate.outputs.gif == 'true'
       shell: bash
       env:
-        OUTPUT_DIR: ${{ steps.validate.outputs.output_dir }}
+        STAGE: ${{ steps.stage.outputs.dir }}
         DESIGN: ${{ steps.validate.outputs.design }}
         THEME: ${{ steps.validate.outputs.theme }}
       run: |
         args=()
         if [[ "$DESIGN" != "all" ]]; then args+=(--design "$DESIGN"); fi
         if [[ "$THEME" != "both" ]]; then args+=(--theme "$THEME"); fi
-        python "$GITHUB_ACTION_PATH/export_gif.py" --source "$OUTPUT_DIR" --out "$OUTPUT_DIR" "${args[@]}"
+        python "$GITHUB_ACTION_PATH/export_gif.py" --source "$STAGE/assets" --out "$STAGE/assets" "${args[@]}"
+    - name: Publish completed assets to caller workspace
+      shell: bash
+      env:
+        INPUT_OUTPUT_DIR: ${{ inputs.output-dir }}
+        STAGED_ASSETS: ${{ steps.stage.outputs.dir }}/assets
+        DESIGN: ${{ steps.validate.outputs.design }}
+        THEME: ${{ steps.validate.outputs.theme }}
+        GIF: ${{ steps.validate.outputs.gif }}
+      run: node "$GITHUB_ACTION_PATH/publish-action.mjs"
+    - name: Remove temporary snapshot and staging files
+      if: always() && steps.stage.outputs.dir != ''
+      shell: bash
+      env:
+        STAGE: ${{ steps.stage.outputs.dir }}
+      run: rm -rf -- "$STAGE"

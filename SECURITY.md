@@ -25,3 +25,5 @@ Report security issues privately through GitHub's private vulnerability reportin
 ## Current limitations
 
 The collector has a 20-second timeout per GraphQL request and fails closed, but it does not yet retry transient failures or implement rate-limit backoff. The Action is smoke-tested in the owner repository; broader external-consumer and token-scope testing remains on the roadmap.
+
+The consumer Action requires a dedicated output directory, rejects symlink components and existing unrelated entries, stages all assets before replacing the directory, and cleans the per-invocation temporary snapshot on completion. It rejects non-default tokens unless the consumer explicitly opts in. This assumes a trusted runner with no concurrent writer to the same output directory; it does not establish a sandbox against arbitrary code in the calling workflow.

@@ -100,3 +100,30 @@ test('collector refuses missing token, future dates and HTTP rejection',async()=
   await assert.rejects(fetchOfficialCalendar({login,asOf:'2999-01-01',token:'t'}),/future/);
   await assert.rejects(fetchOfficialCalendar({login,asOf,token:'t',fetchImpl:async()=>({ok:false,status:403})}),/HTTP 403/);
 });
+
+test('transient failures and explicit rate limits retry within a bounded budget',async()=>{
+  const data=sample(),waits=[],responses=[
+    {ok:false,status:503},
+    {ok:false,status:429,headers:new Headers({'Retry-After':'3'})},
+    {ok:true,status:200,json:async()=>data[0]},
+    {ok:true,status:200,json:async()=>data[1]},
+  ];
+  const result=await fetchOfficialCalendar({login,asOf,token:'t',fetchImpl:async()=>responses.shift(),sleep:async ms=>waits.push(ms),random:()=>0});
+  assert.deepEqual(waits,[1000,3000]);assert.equal(result.visibility,'api_visible');
+  assert.equal(responses.length,0);
+});
+test('HTTP 200 GraphQL rate errors retry but other GraphQL errors do not',async()=>{
+  const data=sample(),waits=[];let calls=0;
+  const result=await fetchOfficialCalendar({login,asOf,token:'t',fetchImpl:async()=>({ok:true,status:200,json:async()=>calls++===0?{errors:[{type:'RATE_LIMITED',message:'secret not logged'}]}:data[calls-2]}),sleep:async ms=>waits.push(ms),random:()=>0});
+  assert.equal(result.calendar_days.length,368);assert.deepEqual(waits,[1000]);
+  let failures=0;
+  await assert.rejects(fetchOfficialCalendar({login,asOf,token:'t',fetchImpl:async()=>{failures++;return {ok:true,status:200,json:async()=>({errors:[{type:'FORBIDDEN',message:'SECRET'}]})}},sleep:async()=>assert.fail('unexpected retry')}),error=>error.message==='GitHub GraphQL reported an error');
+  assert.equal(failures,1);
+});
+test('rate reset beyond budget fails closed, permanent errors never retry and attempts are capped',async()=>{
+  let calls=0;
+  await assert.rejects(fetchOfficialCalendar({login,asOf,token:'t',now:()=>1000,fetchImpl:async()=>{calls++;return {ok:false,status:403,headers:new Headers({'X-RateLimit-Remaining':'0','X-RateLimit-Reset':'100'})}},sleep:async()=>assert.fail('must not retry early')}),/retry budget/);
+  assert.equal(calls,1);calls=0;
+  await assert.rejects(fetchOfficialCalendar({login,asOf,token:'t',fetchImpl:async()=>{calls++;throw new Error('SECRET')},sleep:async()=>{},random:()=>0}),error=>error.message==='Unable to fetch GitHub contribution calendar');
+  assert.equal(calls,3);
+});

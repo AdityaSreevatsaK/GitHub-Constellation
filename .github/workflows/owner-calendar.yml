@@ -6,6 +6,10 @@ on:
   push:
     branches: [master]
     paths:
+      - 'action.yml'
+      - 'action-output.mjs'
+      - 'validate-action.mjs'
+      - 'publish-action.mjs'
       - 'official_calendar.mjs'
       - 'collect-contributions.mjs'
       - 'engine.mjs'
@@ -26,7 +30,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.repository == 'AdityaSreevatsaK/GitHub-Constellation' && github.event_name != 'pull_request'
+    if: github.repository == 'AdityaSreevatsaK/GitHub-Constellation' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

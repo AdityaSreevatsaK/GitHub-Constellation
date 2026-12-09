@@ -107,7 +107,7 @@ Use these as the current baseline, then re-check them before relying on them:
 |---|---|---|
 | Three designs and two themes | Implemented | Shared date positions and distinct mechanics |
 | Synthetic event renderer and browser gallery | Implemented | Preview gallery loads synthetic fixtures only |
-| Official GitHub GraphQL calendar collector | Implemented | Two requests, 20-second timeout per request, fails closed; no automatic retry/backoff |
+| Official GitHub GraphQL calendar collector | Implemented | Two requests, 20-second timeout per attempt, bounded retries/backoff; fails closed |
 | Official calendar SVG/GIF exports | Implemented | Source-backed owner previews are committed; GitHub image-proxy playback is not visually confirmed |
 | Composite GitHub Action | Implemented | Smoke-tested in this repository; no stable release tag |
 | Owner scheduled refresh | Implemented | Updates only this repository's public assets and marked README summary |

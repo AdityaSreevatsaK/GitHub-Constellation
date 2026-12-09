@@ -67,7 +67,7 @@ Remove-Item Env:GH_TOKEN
 
 The CLI accepts GH_TOKEN or GITHUB_TOKEN. The token is read only by the trusted collector and is never written into the snapshot. Keep local-output/ ignored. Do not commit the snapshot. For SVG-only output, omit the GIF command.
 
-The collector requests two windows, validates complete official date coverage and fails closed on API errors. It uses a 20-second timeout per request and currently has no retry/backoff. See DATA_CONTRACT.md and DATA_SOURCES.md before changing its schema or authentication.
+The collector requests two windows, validates complete official date coverage and fails closed on API errors. It uses a 20-second timeout per request and uses up to three attempts per window with bounded backoff. See DATA_CONTRACT.md and DATA_SOURCES.md before changing its schema or authentication.
 
 ## Interactive browser gallery
 
@@ -117,6 +117,6 @@ Generated workflow commits use GITHUB_TOKEN and may not trigger other workflows.
 - No comets in the ten-event fixture: expected; its dates are isolated.
 - No API data: verify GH_TOKEN/GITHUB_TOKEN is set and can access GitHub GraphQL.
 - Incomplete calendar or GraphQL error: collection fails closed; do not substitute synthetic data.
-- Rate limit or transient network failure: current collector does not retry; rerun after checking GitHub status and token limits.
+- Rate limit or transient network failure: the collector retries transient and explicit rate-limit failures within a bounded budget; rerun later if the server requires a longer wait.
 - Missing GIFs: install Pillow, Playwright and Chromium, then run export_gif.py.
 - GIF appears static on GitHub: proxy playback has not been independently confirmed. Use the native GIF and provide a still SVG fallback.
