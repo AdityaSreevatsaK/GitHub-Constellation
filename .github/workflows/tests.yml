@@ -28,7 +28,7 @@ jobs:
       - name: Run calendar and motion regression tests
         run: node --test tests/test_engine.mjs tests/test_motion.mjs tests/test_official.mjs tests/test_action.mjs tests/test_readme.mjs
       - name: Run GIF encoder regression tests
-        run: python -m unittest tests/test_gif.py tests/test_publish_assets.py -v
+        run: python -m unittest tests/test_gif.py tests/test_publish_assets.py tests/test_publish_git.py -v
       - name: Select installed Chrome or provision Chromium
         shell: bash
         run: |

@@ -7,6 +7,7 @@ on:
       - 'export_gif.py'
       - 'requirements-gif.txt'
       - 'publish_assets.py'
+      - 'publish_git.py'
       - 'assets/stress/*-animated.svg'
       - '.github/workflows/generate-gifs.yml'
   workflow_dispatch:
@@ -68,20 +69,11 @@ jobs:
         with:
           name: synthetic-gif-output
           path: ${{ runner.temp }}/synthetic-gif-output
-      - name: Validate and copy only allowed publication files
+      - name: Validate and publish with bounded race recovery
         shell: bash
         env:
           STAGE: ${{ runner.temp }}/synthetic-gif-output
-        run: python3 publish_assets.py synthetic "$STAGE"
-      - name: Commit generated files without overwriting newer master
-        shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- assets/stress/*-night.gif assets/stress/*-paper.gif
-          if git diff --cached --quiet; then
-            echo "Generated assets already current"
-          else
-            git commit -m "chore(previews): regenerate six Constellation GIFs"
-            git push origin HEAD:master
-          fi
+          python3 publish_git.py synthetic "$STAGE"

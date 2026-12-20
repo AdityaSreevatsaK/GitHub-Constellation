@@ -1,10 +1,10 @@
 # Project roadmap and live status
 
-**Last repository audit:** 9 December 2026. This roadmap is a maintained snapshot, not a substitute for inspecting the current branch, code and Actions state. The README owns the automatically refreshed contribution totals; do not duplicate changing counts here.
+**Last repository audit:** 20 December 2026. This roadmap is a maintained snapshot, not a substitute for inspecting the current branch, code and Actions state. The README owns the automatically refreshed contribution totals; do not duplicate changing counts here.
 
 ## Current state
 
-On 9 December 2026, the owner refresh history showed 16 successful scheduled runs from 22 November through 8 December. The latest successful run was [48070253013](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/48070253013). External consumer and GitHub-hosted playback remain unverified.
+All ten scheduled owner refreshes from 10 through 19 December succeeded, most recently [50463585698](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50463585698). The initial post-PR #4 owner publication [48378628776](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/48378628776) lost a non-force push race to the synthetic publisher. Both split jobs subsequently succeeded. The isolated workspace consumer smoke [48377718535](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/48377718535) passed. Independent repository installation and GitHub-hosted playback remain unverified.
 
 ### Implemented and verified
 
@@ -88,4 +88,4 @@ At the start of each task, inspect Git status, branch, recent commits, current s
 
 ## Consumer-hardening branch acceptance
 
-Merged in PR #3: bounded retries, dedicated output directory validation, staging and rollback on replacement failure, unique temporary snapshots, strict GIF flags and opt-in for non-default tokens. Regression tests passed before merge. This release-governance change adds Action SHA pins, tested direct dependency version pins, separate read-only generation/write-enabled publisher jobs, and a consumer-smoke workflow and external example. Full hash-verified transitive locking, production workflow execution, independent external installation and actual GitHub README playback remain acceptance gates.
+Merged in PR #3: bounded retries, dedicated output directory validation, staging and rollback on replacement failure, unique temporary snapshots, strict GIF flags and opt-in for non-default tokens. Regression tests passed before merge. This release-governance change adds Action SHA pins, tested direct dependency version pins, separate read-only generation/write-enabled publisher jobs, and a consumer-smoke workflow and external example. Production split workflows have run successfully. Full hash-verified transitive locking, independent external installation and actual GitHub README playback remain acceptance gates. Bounded publication race recovery is included in the next change and needs CI and production acceptance.

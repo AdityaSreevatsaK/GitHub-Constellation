@@ -17,6 +17,7 @@ on:
       - 'export_gif.py'
       - 'requirements-gif.txt'
       - 'publish_assets.py'
+      - 'publish_git.py'
       - 'update_readme_stats.mjs'
       - '.github/workflows/owner-calendar.yml'
   workflow_dispatch:
@@ -135,20 +136,11 @@ jobs:
         with:
           name: owner-calendar-output
           path: ${{ runner.temp }}/owner-calendar-output
-      - name: Validate and copy only allowed publication files
+      - name: Validate and publish with bounded race recovery
         shell: bash
         env:
           STAGE: ${{ runner.temp }}/owner-calendar-output
-        run: python3 publish_assets.py owner "$STAGE"
-      - name: Commit generated files without overwriting newer master
-        shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- assets/real/AdityaSreevatsaK/ README.md
-          if git diff --cached --quiet; then
-            echo "Generated assets already current"
-          else
-            git commit -m "chore(calendar): refresh API-visible owner constellation imagery"
-            git push origin HEAD:master
-          fi
+          python3 publish_git.py owner "$STAGE"
