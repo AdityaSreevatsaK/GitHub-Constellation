@@ -13,6 +13,7 @@
 | Independent public consumer | [Run 50604403301](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test/actions/runs/50604403301), pinned to PR #5; 12 SVGs and six GIFs published |
 | Live GitHub README playback | [Run 50605670240](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50605670240), 12/12 observed motion checks in the external README; 720px desktop and 324px mobile image widths |
 | Hosted Python wheel integrity | PR #6 quality gates and isolated Action smoke passed with Linux x64 / CPython 3.11 hash lock; versions unchanged |
+| PR #6 production validation | [Master CI](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50606008129), [owner refresh](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50606008049), [synthetic publication](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50606008026) all passed |
 | MIT licence | Published in repository via PR #4 |
 
 The first post-PR #4 owner publication failed from concurrent master movement; subsequent scheduled refreshes passed. PR #5 corrected that race and production logs verified the retry. See [migration history](MIGRATION.md) and [testing](TESTING.md) for historical evidence.
@@ -23,7 +24,6 @@ The first post-PR #4 owner publication failed from concurrent master movement; s
 |---|---|
 | Human visual acceptance | Partial: automated playback passed; human review of labels, contrast and narrow-width legibility remains |
 | Hash-locked external consumer | Partial: PR #6 isolated Action passed; external reference still uses PR #5 at this audit; update to reviewed PR #6-or-later SHA and rerun |
-| Production validation of PR #6 | Merge and quality gate passed; inspect the newly triggered owner/synthetic runs before claiming their result |
 | Token/identity coverage | Repository token and invalid-token refusal verified; other accounts, permission/rate-limit live cases and private-inclusive visibility are not certified |
 | Versioned public release | Planned: draft [v0.1.0 notes](RELEASE_NOTES_v0.1.0.md); no published release/tag verified at audit |
 | Consumer scheduled refresh | Not enabled at audit; reference workflow is manual and relevant push-triggered |
@@ -33,7 +33,7 @@ The first post-PR #4 owner publication failed from concurrent master movement; s
 
 ## Priorities (in order)
 
-1. Confirm latest master owner/synthetic production runs and pin the external reference installation to the accepted hash-locked revision. Verify all 18 assets and negative tests again.
+1. Pin the external reference installation to the accepted hash-locked revision. Verify all 18 assets and negative tests again.
 2. Human review of actual public README in desktop/mobile light/dark presentation; preserve all three mechanics and date-grid clarity. Attach dated observations or screenshots. Automated motion evidence is not a human legibility judgement.
 3. Review release notes, current tags/releases, licence and security path. Obtain explicit release approval and publish v0.1.0 pre-release at the accepted SHA. See [operations](OPERATIONS.md).
 4. Optional: enable consumer daily refresh only with agreement and after acceptance; improve mobile labels, reduce unnecessary browser provisioning, review Node-runtime deprecation notices for pinned Actions. Broaden platform and token coverage only with evidence and tests.

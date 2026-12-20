@@ -14,7 +14,7 @@ This is a draft release note, not a published tag or release.
 The supported hosted GIF runner is Linux x64 / Ubuntu with Python 3.11. Other platforms may use portable local version pins but are not covered by the hosted wheel hash lock. Browser and OS packages are not covered by it. Counts are API-visible, not certified private-inclusive. No personal access token is needed for the verified public example. No profile installation is performed.
 
 ## Before publishing
-- PR #6 release-validation CI and live README evidence passed; confirm latest master native GIF publication.
+- PR #6 release-validation CI, live README evidence and post-merge native GIF publication passed; recheck current runs before release.
 - Have a human check the actual desktop and mobile README for legibility and reduced-motion alternatives.
 - Record the accepted revision, update the independent consumer pin and rerun against it.
 - Publish an explicitly approved v0.1.0 pre-release at the accepted revision; use a full reviewed SHA for installation.

@@ -9,7 +9,7 @@
 **Verified source:** GitHub GraphQL contribution calendar for [@AdityaSreevatsaK](https://github.com/AdityaSreevatsaK). The complete 53-week display is refreshed automatically; private contribution visibility depends on GitHub settings and API-token scope.
 
 <!-- CONSTELLATION_SUMMARY_START -->
-**Snapshot verified:** 2026-12-20 08:27 UTC. **8,016 API-visible GitHub contributions** across **121 active dates** and **17 consecutive active-day runs**.
+**Snapshot verified:** 2026-12-20 09:11 UTC. **8,069 API-visible GitHub contributions** across **121 active dates** and **17 consecutive active-day runs**.
 <!-- CONSTELLATION_SUMMARY_END -->
 
 **Three original animations, both themes**, with motionless SVG alternatives.
@@ -98,7 +98,7 @@ Open **http://localhost:8000/preview.html**. The gallery supports all three desi
 Optional animated GIF generation:
 
 ~~~powershell
-py -3 -m pip install pillow playwright
+py -3 -m pip install -r requirements-gif.txt
 py -3 -m playwright install chromium
 py -3 export_gif.py
 py -3 -m unittest tests/test_gif.py -v
@@ -141,7 +141,7 @@ Start with [AGENTS.md](AGENTS.md) when using AI coding agents, then [architectur
 
 **Reusable profile Action available on master, not installed into anyone's profile.** The read-only official GraphQL collector is separate from the older synthetic event contract. The [reusable Action](action.yml), [profile installation instructions](docs/PROFILE_INSTALLATION.md) and [owner-only automated refresh](.github/workflows/owner-calendar.yml) are included in master. Daily owner-preview refresh is enabled on this repository's default branch. No other repository or live profile is modified.
 
-The [public external consumer](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test) has passed [generation and publication](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test/actions/runs/50604403301). Hosted Python wheel hash locking and automated consumer README playback passed PR #6. Next: confirm latest production runs, rerun the external consumer on the hash-locked revision, human visual review and versioned release. See [ROADMAP](docs/ROADMAP.md).
+The [public external consumer](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test) has passed [generation and publication](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test/actions/runs/50604403301). Hosted Python wheel hash locking and automated consumer README playback passed PR #6. Post-merge owner and synthetic publication also passed. Next: rerun the external consumer on the hash-locked revision, human visual review and versioned release. See [ROADMAP](docs/ROADMAP.md).
 
 The migration excludes unrelated Studio concepts and obsolete radial/clustered/calendar prototype art. The original [draft PR #1](https://github.com/AdityaSreevatsaK/GitHub-Activity-Studio/pull/1) is retained as migration provenance.
 
