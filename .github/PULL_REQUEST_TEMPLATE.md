@@ -18,11 +18,13 @@ Describe the practical change and user-visible effect.
 ## Validation
 
 - [ ] Node regression suite
-- [ ] Python GIF tests
+- [ ] Python GIF and publisher regression tests
 - [ ] Chromium browser smoke where applicable
 - [ ] Both themes and all three designs reviewed where affected
 - [ ] SVG/GIF exports regenerated where required
-- [ ] Actual GitHub README playback checked or explicitly marked unverified
+- [ ] Actual GitHub README playback and human visual review distinguished, or marked unverified
+- [ ] Dependency/platform changes verified with applicable consumer and production checks
+- [ ] Generated README summary preserved and dated roadmap evidence reconciled
 
 Commands run and outcomes:
 

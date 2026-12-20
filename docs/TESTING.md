@@ -1,54 +1,53 @@
 # Testing and verification
 
-## Current automated test matrix
+See [development](DEVELOPMENT.md) for setup and local commands. The executable workflow files are authoritative; verify their current contents before reporting results.
 
-| Suite | Coverage | Command / evidence |
-|---|---|---|
-| tests/test_engine.mjs | v1/v2 parsing, 371 cells, date boundaries, validation, deduplication, intensity, deterministic SVG | Node test runner |
-| tests/test_motion.mjs | Comet adjacency/week wrap, Cartographer/Starforge distinction, timing and final stills | Node test runner |
-| tests/test_official.mjs | GraphQL windows, completeness, identity, dates, weekday, count/level validation, failures and API snapshot behaviour | Node test runner |
-| tests/test_action.mjs | Invalid username/design/theme and unsafe workspace output paths | Node test runner |
-| tests/test_readme.mjs | Official-only README summary, timestamp/count derivation and marker safety | Node test runner |
-| tests/test_gif.py | Exact 16-second loop, malformed frames, coalesced trailing frames, dimensions and visible motion | Python unittest |
-| tests/browser_smoke.py | Synthetic gallery at 390px and 1280px, designs/themes, compare, pause, keyboard focus and overflow | Playwright Chromium |
+| Suite | Coverage |
+|---|---|
+| tests/test_engine.mjs | v1/v2 parsing, 371 cells, date boundaries, validation, deduplication, intensity and deterministic SVG |
+| tests/test_motion.mjs | Comet adjacency/week wrap, design distinction, timing and stills |
+| tests/test_official.mjs | GraphQL windows, response identity/coverage, validation, retries and rate limits |
+| tests/test_action.mjs | Invalid flags/identity, token consent, unsafe paths, symlinks, inventory and staged replacement |
+| tests/test_readme.mjs | Official-only summary, counts/timestamp and marker safety |
+| tests/test_gif.py | 16-second loop, malformed frames, coalescing, dimensions and motion |
+| tests/test_publish_assets.py | Exact artifact inventory, malformed/missing files, symlinks, README summary boundaries |
+| tests/test_publish_git.py | Real local Git remotes: disjoint concurrent refresh, same-kind/source conflict refusal and push-time retry |
+| tests/browser_smoke.py | Offline synthetic gallery at 390px and 1280px, designs/themes, compare, pause, keyboard focus and overflow |
+| tests/github_gallery_smoke.py | Live external GitHub README image visibility, frame changes, dimensions and fallback links |
 
-Run all suites:
+## Quality gate and reproducibility
 
 ~~~powershell
 node --test tests/test_engine.mjs tests/test_motion.mjs tests/test_official.mjs tests/test_action.mjs tests/test_readme.mjs
-py -3 -m unittest tests/test_gif.py -v
+py -3 -m unittest tests/test_gif.py tests/test_publish_assets.py tests/test_publish_git.py -v
 py -3 tests/browser_smoke.py
-~~~
-
-The Node suite is dependency-free. Python GIF tests require Pillow for the GIF-specific cases. Browser smoke requires Playwright and Chromium. In CI, the workflow uses Node 22 and Python 3.11, installs Pillow/Playwright and selects runner Chrome or installs Chromium.
-
-## Export reproducibility
-
-~~~powershell
 node export.mjs
 node export.mjs --input fixtures/streak-demo.json --out assets/stress --label "SYNTHETIC STREAK STRESS TEST"
-git diff --exit-code -- assets/
+git diff --exit-code -- 'assets/*.svg' 'assets/stress/*.svg'
 ~~~
 
-The CI archive check parses 24 synthetic SVGs and, when present, twelve official owner SVGs. It regenerates synthetic exports and verifies no tracked asset changes. The owner workflow separately checks the official SVG source marker and all six official GIFs for 720x234 dimensions, multiple frames and exactly 16,000ms total duration.
+The Node suite has no npm dependencies. Python setup is in development; hosted CI uses the Linux x64 wheel hash lock. Publisher tests need Git. Do not require personal credentials for offline tests.
 
-## Verified workflow evidence
+CI checks 24 synthetic SVGs (root and stress) separately from 12 official SVGs. The owner pipeline validates six official 720×234 GIFs, multiple frames, exactly 16,000ms and provenance; synthetic generation separately checks six stress GIFs. Full official generation has 18 image assets; owner publication additionally carries the README (19 files). Do not recursively count all SVGs as synthetic.
 
-- Quality gate [run 44329856067](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/44329856067) passed on 18 November 2026: 42/42 Node tests, 5/5 Python tests, Chromium desktop/mobile smoke and 24 synthetic plus 12 official SVG validation.
-- Latest scheduled owner refresh at the 9 December audit, [run 48070253013](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/48070253013), completed successfully on 8 December 2026. It collected official data, exercised the composite Action, rendered and validated all official assets, refreshed README statistics and committed the outputs.
-- Earlier scheduled refreshes [run 44717177984](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/44717177984) and [run 44506254424](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/44506254424) also succeeded.
+## Integration and operational evidence (20 December 2026)
 
-These are point-in-time results. Always inspect the latest run for the current commit before reporting CI status. Bot-generated refresh commits do not necessarily trigger other workflows. Early migration runs failed because a recursive asset glob mixed official SVGs into the synthetic count; the workflow now checks the 24 synthetic and twelve official SVGs separately. See docs/MIGRATION.md for the failure links and correction.
+| Check | Evidence / scope |
+|---|---|
+| Initial migration baseline | [44329856067](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/44329856067), 18 Nov; historical test counts must not be used as current counts |
+| PR #4 quality + smoke | [48377718673](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/48377718673), [48377718535](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/48377718535) |
+| PR #5 production race recovery | [50600623415](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50600623415), [50600623518](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50600623518); both succeeded, owner logged compatible change and retry |
+| External consumer acceptance | [50604403301](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test/actions/runs/50604403301); separate repo, read-only token, all variants, obsolete replacement, invalid token opt-in/refusal, checksums unchanged on failure, independent publication |
+| PR #6 exact-head quality and lock | [50605670252](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50605670252), [50605670284](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50605670284), commit 2de9c6c39ed12e4763a4c1739ae135e718fb8844 |
+| Live GitHub gallery | [50605670240](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50605670240); six GIFs at 1280/light and 390/dark, all 12 passed, rendered widths 720/324px, changing pixels, three still links per theme; [evidence artifact](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50605670240/artifacts/17358231184) (retention limited) |
 
-## What these tests do not prove
+The isolated-workspace smoke uses this source repo's token; the external consumer uses a separate repository token. The live browser test handles GitHub's animated-image wrapper and visible replacement, optionally clicking Play. It does not bypass the rendered README or merely check raw file bytes.
 
-- The browser smoke is an offline synthetic gallery test. It does not verify the actual GitHub README rendering or image proxy.
-- The official collector is unit-tested with offline response fixtures. The owner workflow provides a real API integration smoke for the configured owner and token, not a universal account/permission test.
-- The composite Action is exercised in this repository. External public repository acceptance passed in run 50604403301; private-contribution visibility across different token types remains unverified.
-- A successful GIF decode and 16-second duration do not prove GitHub's image proxy displays animation. Human visual inspection on the actual README is still required.
+## What is not proved
 
-Never report skipped or unexecuted checks as passed. Distinguish unit tests, browser smoke, real API workflow integration and manual GitHub visual review.
+- Automated frame differences are evidence of observed playback at tested viewport/theme combinations, not human judgement of legibility, accessibility or all browser behaviours. Native GIFs do not automatically honour reduced-motion; verify still links.
+- Live API success for one account/token does not certify every account, private contribution completeness or live rate limits. The offline tests simulate error paths.
+- A passing PR does not establish post-merge scheduled operation. Verify exact revision, workflow event, job conclusions, published commit and inventory. Generated commits may not trigger downstream CI.
+- A wheel hash lock covers Python packages for the declared platform, not browser/OS binaries or all local environments.
 
-Merged PR #3 regression cases cover transient HTTP and GraphQL rate errors, retry ceilings, token opt-in, invalid flags, symlink and unrelated-file refusal, and complete staged replacement. External consumer acceptance passed on 20 December 2026.
-
-The publisher suite checks exact inventories, malformed assets, unexpected README changes, missing files and symlinks before copying. The isolated-workspace consumer smoke uses a read-only token and exercises SVG-only and GIF-enabled generation, replacement, token refusal and preservation. It is not a separate GitHub repository. The external [reference installation](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test) passed [run 50604403301](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test/actions/runs/50604403301), including all six GIFs and twelve SVGs and separate publication. The live gallery smoke workflow captures actual public README image screenshots at desktop and mobile widths and checks changing pixels. It does not replace human legibility review.
+Never report skipped checks as passed. For failures and recovery see [operations](OPERATIONS.md); for historical failures see [migration](MIGRATION.md).

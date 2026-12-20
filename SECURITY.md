@@ -24,6 +24,8 @@ Report security issues privately through GitHub's private vulnerability reportin
 
 ## Current limitations
 
-The collector has a 20-second timeout per attempt, bounded transient retries and rate-limit backoff, and fails closed. The Action is smoke-tested in the owner repository; broader external-consumer and token-scope testing remains on the roadmap.
+The collector has a 20-second timeout per attempt, bounded transient retries and rate-limit backoff, and fails closed. The Action passed external public consumer acceptance with a repository token. Other account/token scopes and private-inclusive visibility remain unverified.
 
 The consumer Action requires a dedicated output directory, rejects symlink components and existing unrelated entries, stages all assets before replacing the directory, and cleans the per-invocation temporary snapshot on completion. It rejects non-default tokens unless the consumer explicitly opts in. This assumes a trusted runner with no concurrent writer to the same output directory; it does not establish a sandbox against arbitrary code in the calling workflow.
+
+Hosted GIF Python wheels are pinned by SHA-256 for Linux x64 / CPython 3.11; browser and OS packages are outside that lock. Publication retries only compatible disjoint generated-output changes, never source or same-kind conflicts. See [operations](docs/OPERATIONS.md). A write-enabled publisher has repository-level permission, not GitHub-enforced path-specific access.

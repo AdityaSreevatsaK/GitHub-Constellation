@@ -15,7 +15,7 @@ Use Node.js 20+ and Python 3.11+. Core SVG rendering has no npm dependencies. Th
 
 ~~~powershell
 node --test tests/test_engine.mjs tests/test_motion.mjs tests/test_official.mjs tests/test_action.mjs tests/test_readme.mjs
-py -3 -m unittest tests/test_gif.py -v
+py -3 -m unittest tests/test_gif.py tests/test_publish_assets.py tests/test_publish_git.py -v
 py -3 tests/browser_smoke.py
 ~~~
 
@@ -23,7 +23,7 @@ See [DEVELOPMENT](docs/DEVELOPMENT.md) for export, collector, GIF and preview co
 
 ## Pull request standard
 
-Explain the user-visible change, exact source files, data contract affected, tests and actual results, regenerated assets, security/privacy effects and remaining limitations. Include screenshots or links for visual changes. State explicitly if GitHub-hosted playback has not been inspected.
+Explain the user-visible change, exact source files, data contract affected, tests and actual results, regenerated assets, security/privacy effects and remaining limitations. Include screenshots or links for visual changes. Distinguish automated live playback evidence from human legibility review; state unexecuted checks.
 
 Keep synthetic fixtures labelled. Do not claim their values are personal GitHub contributions. Do not publish raw authenticated snapshots or tokens. Update the relevant documentation in the same PR.
 
