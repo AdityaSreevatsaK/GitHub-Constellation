@@ -84,3 +84,11 @@ Separate read-only generation from write-enabled publication. Transfer only vali
 6. Report concrete changed files, branch/commit/PR, evidence, tests actually run (local versus Actions), skipped checks, current limitations, owner actions and next priorities. If an action is unavailable, state the blocker and finish independent work; do not promise background execution.
 
 Documentation-only changes still require checking relative links, commands against source, status claims against live evidence and preservation of the generated summary. Update the roadmap's audit date only after actual inspection.
+
+## 6. Standing coordination responsibility
+
+At the start of substantial work, consult the owner's authorised private engineering coordination register for the current assignment, dependencies, overlap and relevant handover, if accessible. Reconcile it with live source evidence; it is not a source-code or release authority.
+
+After every material change (architecture, contract, dependency, CI/publication result, incident resolution, milestone, blocker or release), the assigned agent must synchronise the relevant coordination records before closing the task. Record the observed source revision, PR and CI links, verification scope, consumer compatibility, remaining risks and next action. Read the register's current rules and schema first, preserve other agents' changes, and use its normal reviewed update procedure. Routine generated-image refreshes alone do not require a curated record update.
+
+Keep private coordination details, credentials, internal policies and restricted links out of this public repository, its PRs and workflow logs. Synchronisation does not confer cross-repository access or authorise unrelated changes. If access or publication is blocked, report the exact blocker and the outstanding synchronisation; never claim it occurred. This is a task-completion responsibility, not a background monitoring service.
