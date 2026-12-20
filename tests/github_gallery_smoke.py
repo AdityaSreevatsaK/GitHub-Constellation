@@ -35,9 +35,24 @@ def main():
                 for name in DESIGNS:
                     for theme in THEMES:
                         alt = f"{name}, {theme} theme, animated contribution calendar"
-                        image = page.get_by_alt_text(alt, exact=True)
-                        image.scroll_into_view_if_needed(timeout=30000)
-                        page.wait_for_function("(alt) => Array.from(document.images).some(i => i.alt === alt && i.complete && i.naturalWidth > 0)", arg=alt, timeout=30000)
+                        # GitHub can wrap GIFs in an animated-image player containing
+                        # both an original hidden image and a visible replacement.
+                        player = page.locator("animated-image").filter(has=page.locator(f'img[alt="{alt}"]'))
+                        clicked_play = False
+                        if player.count() == 1:
+                            player.scroll_into_view_if_needed(timeout=30000)
+                            button = player.locator('button[data-target="animated-image.playButton"]:visible')
+                            if button.count() == 1 and (button.get_attribute("aria-label") or "").lower().startswith("play"):
+                                button.click(timeout=10000)
+                                clicked_play = True
+                                page.mouse.move(0, 0)
+                        image = page.locator(f'img[alt="{alt}"]:visible')
+                        image.first.scroll_into_view_if_needed(timeout=30000)
+                        page.wait_for_function("(alt) => Array.from(document.images).some(i => i.alt === alt && i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width > 0 && Number(getComputedStyle(i).opacity) > 0.9)", arg=alt, timeout=30000)
+                        visible = [item for item in image.all() if item.evaluate("(i) => i.complete && i.naturalWidth > 0 && Number(getComputedStyle(i).opacity) > 0.9")]
+                        if len(visible) != 1:
+                            raise RuntimeError(f"Expected exactly one visible playing GIF for {alt}; found {len(visible)}")
+                        image = visible[0]
                         dimensions = image.evaluate("(i) => ({width: i.naturalWidth, height: i.naturalHeight, renderedWidth: i.getBoundingClientRect().width, source: i.currentSrc})")
                         key = f"{width}-{scheme}-{name.lower().replace(' ', '-')}-{theme}"
                         first = image.screenshot(path=str(OUT / f"{key}-a.png"), animations="allow")
@@ -51,12 +66,12 @@ def main():
                         still = page.get_by_role("link", name=f"Still {theme} image", exact=True).count()
                         passed = dimensions["width"] == 720 and dimensions["height"] == 234 and 0 < dimensions["renderedWidth"] <= width and motion and still == 3
                         results.append({"viewport": width, "scheme": scheme, "alt": alt, **dimensions,
-                                        "motion_observed": motion, "still_link_count_for_theme": still, "passed": passed})
+                                        "motion_observed": motion, "clicked_github_play": clicked_play, "still_link_count_for_theme": still, "passed": passed})
                         if not passed:
                             failures.append(key)
                 page.screenshot(path=str(OUT / f"{width}-{scheme}-page.png"), full_page=True, animations="allow")
             except Exception as exc:
-                failures.append(f"{width}-{scheme}: {type(exc).__name__}: {str(exc)[:400]}")
+                failures.append(f"{width}-{scheme}: {type(exc).__name__}: {str(exc)[:1200]}")
                 page.screenshot(path=str(OUT / f"{width}-{scheme}-failure.png"), animations="allow")
             finally:
                 page.close()
