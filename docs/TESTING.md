@@ -12,6 +12,7 @@ See [development](DEVELOPMENT.md) for setup and local commands. The executable w
 | tests/test_gif.py | 16-second loop, malformed frames, coalescing, dimensions and motion |
 | tests/test_publish_assets.py | Exact artifact inventory, malformed/missing files, symlinks, README summary boundaries |
 | tests/test_publish_git.py | Real local Git remotes: disjoint concurrent refresh, same-kind/source conflict refusal and push-time retry |
+| tests/test_actions_housekeeping.py | Manifest/protected IDs, exact completed-run eligibility, dry-run and validation before deletion |
 | tests/browser_smoke.py | Offline synthetic gallery at 390px and 1280px, designs/themes, compare, pause, keyboard focus and overflow |
 | tests/github_gallery_smoke.py | Live external GitHub README image visibility, frame changes, dimensions and fallback links |
 
@@ -19,7 +20,7 @@ See [development](DEVELOPMENT.md) for setup and local commands. The executable w
 
 ~~~powershell
 node --test tests/test_engine.mjs tests/test_motion.mjs tests/test_official.mjs tests/test_action.mjs tests/test_readme.mjs
-py -3 -m unittest tests/test_gif.py tests/test_publish_assets.py tests/test_publish_git.py -v
+py -3 -m unittest tests/test_gif.py tests/test_publish_assets.py tests/test_publish_git.py tests/test_actions_housekeeping.py -v
 py -3 tests/browser_smoke.py
 node export.mjs
 node export.mjs --input fixtures/streak-demo.json --out assets/stress --label "SYNTHETIC STREAK STRESS TEST"
