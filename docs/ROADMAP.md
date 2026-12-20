@@ -4,7 +4,7 @@
 
 ## Current state
 
-All ten scheduled owner refreshes from 10 through 19 December succeeded, most recently [50463585698](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50463585698). The initial post-PR #4 owner publication [48378628776](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/48378628776) lost a non-force push race to the synthetic publisher. Both split jobs subsequently succeeded. The isolated workspace consumer smoke [48377718535](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/48377718535) passed. Independent repository installation and GitHub-hosted playback remain unverified.
+All ten scheduled owner refreshes from 10 through 19 December succeeded, most recently [50463585698](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50463585698). The initial post-PR #4 owner publication [48378628776](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/48378628776) lost a non-force push race to the synthetic publisher. Both split jobs subsequently succeeded. The isolated workspace consumer smoke [48377718535](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/48377718535) passed. Independent installation passed in [Constellation-Consumer-Test run 50604403301](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test/actions/runs/50604403301), with all 18 assets published. PR #5 publication race recovery also succeeded in [owner run 50600623415](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50600623415) alongside [synthetic run 50600623518](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50600623518). Live GitHub-hosted playback remains to be confirmed.
 
 ### Implemented and verified
 
@@ -21,7 +21,7 @@ All ten scheduled owner refreshes from 10 through 19 December succeeded, most re
 ### Partially verified
 
 - GitHub-hosted GIF playback: the native files are generated and their timing/motion are checked, but actual playback in the rendered README has not been visually confirmed.
-- Consumer Action: the Action is exercised in the owner repository, but a clean external consumer repository and a range of token/visibility configurations have not been tested.
+- Consumer Action: a clean public external repository has passed generation, rejection, preservation and publication with its read-only repository token. Private-inclusive visibility and other account/token configurations remain unverified.
 - Private contribution completeness: GitHub requires optional read:user scope and the user's private-contribution visibility setting for private/internal counts. The current owner workflow uses repository GITHUB_TOKEN and is public/API-visible only. The collector does not yet query hasAnyRestrictedContributions to detect omitted activity.
 
 ### Not implemented
@@ -47,7 +47,7 @@ All ten scheduled owner refreshes from 10 through 19 December succeeded, most re
 
 ## Priority 1: consumer Action acceptance
 
-- Test a clean external repository with the documented workflow and no owner-specific assumptions.
+- Completed external repository acceptance on 20 December 2026; the public reference installation is [Constellation-Consumer-Test](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test).
 - Verify the public/API-visible query with a repository GITHUB_TOKEN and document when a user-provided token is required.
 - Test account mismatch, invalid token, missing permission, rate-limit, timeout and failed collection. Confirm old output is not overwritten.
 - Confirm the Action creates only the requested SVG/GIF files and never commits or pushes by itself.
@@ -88,4 +88,4 @@ At the start of each task, inspect Git status, branch, recent commits, current s
 
 ## Consumer-hardening branch acceptance
 
-Merged in PR #3: bounded retries, dedicated output directory validation, staging and rollback on replacement failure, unique temporary snapshots, strict GIF flags and opt-in for non-default tokens. Regression tests passed before merge. This release-governance change adds Action SHA pins, tested direct dependency version pins, separate read-only generation/write-enabled publisher jobs, and a consumer-smoke workflow and external example. Production split workflows have run successfully. Full hash-verified transitive locking, independent external installation and actual GitHub README playback remain acceptance gates. Bounded publication race recovery is included in the next change and needs CI and production acceptance.
+Merged in PR #3: bounded retries, dedicated output directory validation, staging and rollback on replacement failure, unique temporary snapshots, strict GIF flags and opt-in for non-default tokens. Regression tests passed before merge. This release-governance change adds Action SHA pins, tested direct dependency version pins, separate read-only generation/write-enabled publisher jobs, and a consumer-smoke workflow and external example. Production split workflows have run successfully. Independent external installation and publication race recovery passed in production. The release-validation branch adds hash-verified Linux x64 CPython 3.11 Python dependencies and an automated live README browser evidence check; confirm their CI before claiming acceptance. Browser/OS packages are outside the Python lock. Human visual legibility review and a versioned release remain.
