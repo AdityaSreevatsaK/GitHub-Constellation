@@ -85,11 +85,12 @@ update_readme_stats.mjs accepts only a valid v2 snapshot and exactly one ordered
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
-| tests.yml | master/feature branch pushes, pull requests, manual | Node regression, Python GIF/publisher regression, synthetic gallery smoke and SVG reproducibility |
+| tests.yml | master pushes, pull requests, manual | Node regression, Python GIF/publisher regression, synthetic gallery smoke and SVG reproducibility |
 | generate-gifs.yml | relevant master changes or manual | Regenerate six synthetic stress GIFs |
 | owner-calendar.yml | daily schedule, manual, selected master source changes | Refresh owner official assets and README totals |
 | consumer-smoke.yml | relevant PRs, manual | Read-only isolated workspace integration |
-| github-gallery-smoke.yml | relevant PRs, manual | Live public consumer README frame/dimension checks and evidence |
+| github-gallery-smoke.yml | relevant PRs, manual | Live public consumer README frame/dimension checks and seven-day evidence |
+| actions-housekeeping.yml | reviewed manifest push to master, manual audit/apply | Repo-only exact-ID artefact cleanup and cache inventory |
 
 The exact latest run status must be checked in GitHub Actions before reporting it. Workflow YAML is not evidence of successful execution.
 

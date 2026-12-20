@@ -1,0 +1,75 @@
+{
+  "repository": "AdityaSreevatsaK/GitHub-Constellation",
+  "reviewed": "2026-12-20",
+  "artifacts": [
+    {
+      "id": 17357811478,
+      "name": "constellation-consumer-preview",
+      "run_id": 50605483084,
+      "size_in_bytes": 1842194,
+      "conclusion": "success",
+      "reason": "Superseded isolated consumer preview"
+    },
+    {
+      "id": 17357756678,
+      "name": "constellation-consumer-preview",
+      "run_id": 50605524372,
+      "size_in_bytes": 1842194,
+      "conclusion": "success",
+      "reason": "Superseded isolated consumer preview"
+    },
+    {
+      "id": 17357985988,
+      "name": "constellation-consumer-preview",
+      "run_id": 50605670284,
+      "size_in_bytes": 1842310,
+      "conclusion": "success",
+      "reason": "Routine preview redundant with external published gallery and CI logs"
+    },
+    {
+      "id": 17357492029,
+      "name": "github-readme-gallery-evidence",
+      "run_id": 50605483083,
+      "size_in_bytes": 175232,
+      "conclusion": "failure",
+      "reason": "Resolved hidden duplicate GIF locator failure; subsequent successful evidence preserved"
+    },
+    {
+      "id": 17357234859,
+      "name": "github-readme-gallery-evidence",
+      "run_id": 50605524386,
+      "size_in_bytes": 171532,
+      "conclusion": "failure",
+      "reason": "Resolved browser-test failure; subsequent successful evidence preserved"
+    },
+    {
+      "id": 17356006047,
+      "name": "owner-calendar-output",
+      "run_id": 50600623415,
+      "size_in_bytes": 9610988,
+      "conclusion": "success",
+      "reason": "Published to Git and superseded by later owner output; run logs retained"
+    },
+    {
+      "id": 17356002033,
+      "name": "owner-calendar-output",
+      "run_id": 50601848642,
+      "size_in_bytes": 9612807,
+      "conclusion": "success",
+      "reason": "Published to Git and superseded by later owner output; run logs retained"
+    },
+    {
+      "id": 17355641351,
+      "name": "synthetic-gif-output",
+      "run_id": 50600623518,
+      "size_in_bytes": 9225089,
+      "conclusion": "success",
+      "reason": "Published to Git and superseded by later synthetic output; run logs retained"
+    }
+  ],
+  "preserve": [
+    17358231184,
+    17358055881,
+    17357911998
+  ]
+}

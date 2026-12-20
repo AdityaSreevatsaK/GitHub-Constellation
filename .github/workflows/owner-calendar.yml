@@ -58,6 +58,7 @@ jobs:
           node export.mjs --input local-output/owner-calendar.json --out assets/real/AdityaSreevatsaK --design all --theme both
 
       - name: Exercise reusable composite Action against owner's real calendar
+        if: github.event_name != 'schedule'
         uses: ./
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -68,6 +69,7 @@ jobs:
           gif: 'false'
 
       - name: Validate composite Action output
+        if: github.event_name != 'schedule'
         run: |
           test -s local-output/action-smoke/comet-paper-still.svg
           test -s local-output/action-smoke/comet-paper-animated.svg

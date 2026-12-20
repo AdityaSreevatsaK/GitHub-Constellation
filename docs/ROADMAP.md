@@ -44,3 +44,5 @@ The first post-PR #4 owner publication failed from concurrent master movement; s
 Early radial/clustered/calendar-atlas/calendar-trails layouts, Studio draft migration PR and original agent workplan are historical. See [migration](MIGRATION.md). Do not resurrect them as active implementation or pending tasks.
 
 Update this register when verified state changes. Record the revision, date and run links, and distinguish unresolved tests from confirmed defects. Do not copy account totals into this file.
+
+Actions cost-control and housekeeping policy: see [operations](OPERATIONS.md#actions-storage-and-cost-housekeeping). Review actual run and storage evidence after material workflow changes; no paid resources or broad deletion. No obsolete active workflow identified in the 20 December audit.
