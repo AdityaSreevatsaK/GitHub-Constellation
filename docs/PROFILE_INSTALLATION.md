@@ -10,9 +10,9 @@ There is no versioned release tag yet. For a production consumer, pin uses to a 
 
 ## Isolated consumer verification (recommended first)
 
-Create a separate disposable repository, not your GitHub profile repository. Copy [consumer-smoke.yml](../examples/consumer-smoke.yml) to .github/workflows/constellation-smoke.yml on its default branch. The workflow is manual, uses only contents: read, and tests all SVG variants, one GIF, obsolete-variant replacement, token refusal and preservation of previous output. Download the generated-only artifact from the run to inspect it. No repository contents are committed by this workflow.
+Use a separate test repository, not your GitHub profile repository. A verified public reference installation is [Constellation-Consumer-Test](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test). Copy [consumer-smoke.yml](../examples/consumer-smoke.yml) to .github/workflows/constellation-smoke.yml on its default branch. The workflow is manual, uses only contents: read, and tests all SVG variants, one GIF, obsolete-variant replacement, token refusal and preservation of previous output. Download the generated-only artifact from the run to inspect it. No repository contents are committed by this workflow.
 
-The sample references a reviewed full commit SHA rather than master. Review and update it once a newer revision has been accepted. A separate repository run remains necessary to verify external token and installation behaviour.
+The sample references a reviewed full commit SHA rather than master. Review and update it once a newer revision has been accepted. External generation, rejection, preservation and publication passed with the repository token in [run 50604403301](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test/actions/runs/50604403301). Other accounts and token scopes still require their own acceptance.
 
 ## Optional publication
 

@@ -99,9 +99,9 @@ The exact latest run status must be checked in GitHub Actions before reporting i
 ## Known limitations
 
 1. GitHub image proxy playback of the embedded GIFs has not been independently inspected in the live README. Native GIF files and durations are validated; static SVGs remain available.
-2. The owner Action and workflow are tested in this repository. A clean external consumer repository and multiple account/token configurations still need end-to-end acceptance.
+2. The owner Action and workflow are tested in this repository. A clean external public consumer has passed end-to-end acceptance. Other account/token configurations and private-inclusive visibility remain unverified.
 3. The collector fails closed after bounded retries; waits longer than 30 seconds are not attempted.
 4. The browser gallery is synthetic-only. Real account previews are generated through the CLI/Action pipeline.
 5. MIT licence included; no versioned Action release has been published.
 
-The consumer-hardening implementation uses action-output.mjs and publish-action.mjs to verify a complete staged inventory and replace a dedicated workspace output directory, rolling back on replacement failure. The default token is required unless the consumer opts in to a different token; derived counts retain api_visible provenance. Publication permission separation is implemented; live independent consumer checks remain outstanding.
+The consumer-hardening implementation uses action-output.mjs and publish-action.mjs to verify a complete staged inventory and replace a dedicated workspace output directory, rolling back on replacement failure. The default token is required unless the consumer opts in to a different token; derived counts retain api_visible provenance. Publication permission separation is implemented; external public consumer checks passed in run 50604403301.

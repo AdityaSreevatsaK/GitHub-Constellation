@@ -8,6 +8,7 @@ on:
       - 'publish-action.mjs'
       - 'validate-action.mjs'
       - 'requirements-gif.txt'
+      - 'requirements-gif-linux-x64.lock'
       - '.github/workflows/consumer-smoke.yml'
   workflow_dispatch:
 

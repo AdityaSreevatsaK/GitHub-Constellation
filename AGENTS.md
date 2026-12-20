@@ -109,7 +109,7 @@ Use these as the current baseline, then re-check them before relying on them:
 | Synthetic event renderer and browser gallery | Implemented | Preview gallery loads synthetic fixtures only |
 | Official GitHub GraphQL calendar collector | Implemented | Two requests, 20-second timeout per attempt, bounded retries/backoff; fails closed |
 | Official calendar SVG/GIF exports | Implemented | Source-backed owner previews are committed; GitHub image-proxy playback is not visually confirmed |
-| Composite GitHub Action | Implemented | Smoke-tested in this repository; no stable release tag |
+| Composite GitHub Action | Implemented | External public consumer passed run 50604403301; no stable release tag |
 | Owner scheduled refresh | Implemented | Updates only this repository's public assets and marked README summary |
 | Installation in the owner's profile repository | Not implemented | Must remain a separate, explicit decision |
 | MIT licence | Selected and included | Versioned public release still requires owner approval |

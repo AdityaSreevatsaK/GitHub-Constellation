@@ -44,11 +44,11 @@ These are point-in-time results. Always inspect the latest run for the current c
 
 - The browser smoke is an offline synthetic gallery test. It does not verify the actual GitHub README rendering or image proxy.
 - The official collector is unit-tested with offline response fixtures. The owner workflow provides a real API integration smoke for the configured owner and token, not a universal account/permission test.
-- The composite Action is exercised in this repository. A clean external consumer repository and private-contribution visibility across different token types remain unverified.
+- The composite Action is exercised in this repository. External public repository acceptance passed in run 50604403301; private-contribution visibility across different token types remains unverified.
 - A successful GIF decode and 16-second duration do not prove GitHub's image proxy displays animation. Human visual inspection on the actual README is still required.
 
 Never report skipped or unexecuted checks as passed. Distinguish unit tests, browser smoke, real API workflow integration and manual GitHub visual review.
 
-Merged PR #3 regression cases cover transient HTTP and GraphQL rate errors, retry ceilings, token opt-in, invalid flags, symlink and unrelated-file refusal, and complete staged replacement. External consumer acceptance remains unverified until exercised independently.
+Merged PR #3 regression cases cover transient HTTP and GraphQL rate errors, retry ceilings, token opt-in, invalid flags, symlink and unrelated-file refusal, and complete staged replacement. External consumer acceptance passed on 20 December 2026.
 
-The publisher suite checks exact inventories, malformed assets, unexpected README changes, missing files and symlinks before copying. The isolated-workspace consumer smoke uses a read-only token and exercises SVG-only and GIF-enabled generation, replacement, token refusal and preservation. It is not a separate GitHub repository. The external workflow example requires independent execution.
+The publisher suite checks exact inventories, malformed assets, unexpected README changes, missing files and symlinks before copying. The isolated-workspace consumer smoke uses a read-only token and exercises SVG-only and GIF-enabled generation, replacement, token refusal and preservation. It is not a separate GitHub repository. The external [reference installation](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test) passed [run 50604403301](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test/actions/runs/50604403301), including all six GIFs and twelve SVGs and separate publication. The live gallery smoke workflow captures actual public README image screenshots at desktop and mobile widths and checks changing pixels. It does not replace human legibility review.

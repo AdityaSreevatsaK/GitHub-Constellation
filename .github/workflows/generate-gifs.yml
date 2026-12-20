@@ -6,6 +6,7 @@ on:
     paths:
       - 'export_gif.py'
       - 'requirements-gif.txt'
+      - 'requirements-gif-linux-x64.lock'
       - 'publish_assets.py'
       - 'publish_git.py'
       - 'assets/stress/*-animated.svg'
@@ -33,7 +34,7 @@ jobs:
           python-version: '3.11'
       - name: Install preview tools
         run: |
-          python -m pip install --disable-pip-version-check -r requirements-gif.txt
+          python -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: --force-reinstall -r requirements-gif-linux-x64.lock
           python -m playwright install --with-deps chromium
       - name: Generate six native night/paper 16-second GIFs
         run: python export_gif.py
