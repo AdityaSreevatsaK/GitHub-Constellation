@@ -33,16 +33,20 @@ The offline renderer needs no token or network. The official collector requires 
 | export.mjs | Deterministic offline SVG exporter |
 | export_gif.py | Captures SVG animation frames in Chromium and encodes a native GIF with Pillow |
 | preview.html | Interactive synthetic-fixture gallery, comparison, pause and keyboard inspector |
-| validate-action.mjs | Validates Action identity, design, theme and workspace-relative output path |
+| validate-action.mjs | Validates identity, design, theme, GIF flag, token consent and workspace path |
+| action-output.mjs, publish-action.mjs | Dedicated output inventory, symlink checks, staged replacement/rollback |
+| publish_assets.py, publish_git.py | Validate publication artifacts and bounded non-force Git race recovery |
 | action.yml | Composite Action that collects official data and exports SVG plus optional GIF |
 | update_readme_stats.mjs | Updates one marked README summary using a validated official snapshot |
 | fixtures/ | Synthetic contract-v1 inputs |
 | assets/ | Synthetic still/animated SVGs and stress GIFs |
 | assets/real/AdityaSreevatsaK/ | Public owner preview assets from API-visible official data |
 | tests/ | Node, Python and Chromium smoke tests |
-| .github/workflows/ | CI, synthetic GIF generation and owner-only refresh |
+| .github/workflows/ | Quality gate, generation/publication, isolated consumer smoke and live GitHub gallery check |
+| requirements-gif-linux-x64.lock, requirements-gif.txt | Hosted Python wheel hash lock and portable local version pins |
+| examples/consumer-smoke.yml | SHA-pinned read-only consumer example |
 
-There is no package.json, lockfile or npm dependency tree. Core JavaScript uses Node built-ins. The optional Python pipeline uses Pillow and Playwright with Chromium.
+There is no package.json or npm dependency tree. Core JavaScript uses Node built-ins. Hosted GIF generation uses Python 3.11 on Linux x64, Pillow, Playwright and greenlet, with a wheel hash lock; Chromium and OS packages are provisioned separately. Local CLI uses portable version pins.
 
 ## Data contracts and shared model
 
@@ -67,7 +71,7 @@ SVG output is self-contained and uses a 1200 by 390 viewBox. Native GIF output d
 
 ## Official collection and automation
 
-official_calendar.mjs sends two sequential GraphQL requests to api.github.com/graphql. The first covers 14 days and the second covers the remainder of the 53-week calendar window, keeping each request below a one-year range. Each request has a 20-second timeout. The collector validates returned login, ISO dates, weekday, non-negative integer counts, contribution-level consistency, duplicates and complete coverage. Missing or malformed days fail closed. Transient failures and explicit rate-limit responses receive up to three attempts per window; waits above 30 seconds fail closed.
+official_calendar.mjs sends two sequential GraphQL requests to api.github.com/graphql. The first covers 14 days and the second covers the remainder of the 53-week calendar window, keeping each request below a one-year range. Each attempt has a 20-second timeout. The collector validates returned login, ISO dates, weekday, non-negative integer counts, contribution-level consistency, duplicates and complete coverage. Missing or malformed days fail closed. Transient failures and explicit rate-limit responses receive up to three attempts per window; waits above 30 seconds fail closed.
 
 collect-contributions.mjs reads GH_TOKEN or GITHUB_TOKEN from the environment. It writes the v2 snapshot to a local path, normally local-output/, which is ignored by Git. The token and raw snapshot are not committed.
 
@@ -81,9 +85,11 @@ update_readme_stats.mjs accepts only a valid v2 snapshot and exactly one ordered
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
-| tests.yml | master/feature branch pushes, pull requests, manual | 47 Node checks, five Python GIF tests, synthetic gallery browser smoke and SVG reproducibility |
+| tests.yml | master/feature branch pushes, pull requests, manual | Node regression, Python GIF/publisher regression, synthetic gallery smoke and SVG reproducibility |
 | generate-gifs.yml | relevant master changes or manual | Regenerate six synthetic stress GIFs |
 | owner-calendar.yml | daily schedule, manual, selected master source changes | Refresh owner official assets and README totals |
+| consumer-smoke.yml | relevant PRs, manual | Read-only isolated workspace integration |
+| github-gallery-smoke.yml | relevant PRs, manual | Live public consumer README frame/dimension checks and evidence |
 
 The exact latest run status must be checked in GitHub Actions before reporting it. Workflow YAML is not evidence of successful execution.
 
@@ -98,10 +104,12 @@ The exact latest run status must be checked in GitHub Actions before reporting i
 
 ## Known limitations
 
-1. GitHub image proxy playback of the embedded GIFs has not been independently inspected in the live README. Native GIF files and durations are validated; static SVGs remain available.
+1. Live consumer README playback passed automated desktop/mobile checks on 20 December. Human legibility review and broader browser/theme coverage remain outstanding. Native GIFs cannot honour reduced-motion preferences directly; static SVGs remain available.
 2. The owner Action and workflow are tested in this repository. A clean external public consumer has passed end-to-end acceptance. Other account/token configurations and private-inclusive visibility remain unverified.
 3. The collector fails closed after bounded retries; waits longer than 30 seconds are not attempted.
 4. The browser gallery is synthetic-only. Real account previews are generated through the CLI/Action pipeline.
 5. MIT licence included; no versioned Action release has been published.
 
 The consumer-hardening implementation uses action-output.mjs and publish-action.mjs to verify a complete staged inventory and replace a dedicated workspace output directory, rolling back on replacement failure. The default token is required unless the consumer opts in to a different token; derived counts retain api_visible provenance. Publication permission separation is implemented; external public consumer checks passed in run 50604403301.
+
+The separate public consumer repository calls the upstream Action by reviewed SHA, with no vendored renderer. It publishes its own validated images; the upstream owner workflow never writes there. See [operations](OPERATIONS.md) for concurrency, publication boundaries and recovery.

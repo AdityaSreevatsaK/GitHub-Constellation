@@ -31,7 +31,7 @@ Then run the regression suites:
 
 ~~~powershell
 node --test tests/test_engine.mjs tests/test_motion.mjs tests/test_official.mjs tests/test_action.mjs tests/test_readme.mjs
-py -3 -m unittest tests/test_gif.py -v
+py -3 -m unittest tests/test_gif.py tests/test_publish_assets.py tests/test_publish_git.py -v
 py -3 tests/browser_smoke.py
 ~~~
 
@@ -89,14 +89,17 @@ action.yml is a composite Action with these inputs:
 | theme | night | night, paper, both |
 | output-dir | constellation | Safe relative directory inside workspace |
 | gif | true | true or false |
+| allow-user-token | false | Explicit consent for non-default token |
 
 The Action collects official data, writes SVG outputs and optionally installs Python/Playwright/Chromium for GIFs. It does not commit or push files. The calling workflow is responsible for publication.
 
 Workflows:
 
-- tests.yml: Node 22, Python 3.11, all five Node test files, Python GIF tests, browser smoke and deterministic SVG archive checks.
+- tests.yml: Node 22, Python 3.11, all five Node test files, Python GIF and publisher tests, browser smoke and deterministic SVG archive checks.
 - generate-gifs.yml: rebuilds six synthetic stress GIFs on relevant master changes or manual dispatch.
 - owner-calendar.yml: daily at 02:23 UTC, manual dispatch and selected source pushes; refreshes the owner's assets and README summary in this repository only.
+- consumer-smoke.yml: relevant PRs/manual, isolated-workspace Action verification.
+- github-gallery-smoke.yml: relevant PRs/manual, live consumer README playback checks and screenshot evidence. Run locally with installed Chromium using `py -3 tests/github_gallery_smoke.py` if network access is available.
 
 Generated workflow commits use GITHUB_TOKEN and may not trigger other workflows. Check Actions history and logs rather than assuming downstream jobs ran. The quality-gate workflow prefers preinstalled runner Chrome when available, passes its path through CONSTELLATION_CHROMIUM, and falls back to Playwright's Chromium install. Both tests/browser_smoke.py and export_gif.py honour that executable override.
 
@@ -119,6 +122,8 @@ Generated workflow commits use GITHUB_TOKEN and may not trigger other workflows.
 - Incomplete calendar or GraphQL error: collection fails closed; do not substitute synthetic data.
 - Rate limit or transient network failure: the collector retries transient and explicit rate-limit failures within a bounded budget; rerun later if the server requires a longer wait.
 - Missing GIFs: install Pillow, Playwright and Chromium, then run export_gif.py.
-- GIF appears static on GitHub: proxy playback has not been independently confirmed. Use the native GIF and provide a still SVG fallback.
+- GIF appears static on GitHub: inspect the visible animated-image player, Play control and motion preference. Live consumer playback passed automated checks; human review remains separate. See [operations](OPERATIONS.md).
 
 Workflow Action references are pinned to verified full commit SHAs; requirements-gif-linux-x64.lock includes the complete Python runtime dependency graph for the supported GitHub-hosted Ubuntu x64 / CPython 3.11 environment with PyPI wheel SHA-256 hashes. The Action and CI enforce binary-only hash-checked installation, including reinstallation of already present packages. requirements-gif.txt retains portable local version pins. The browser binary and OS dependencies are provisioned by Playwright and are outside the Python package hash lock. Generation and publication are separate jobs. The publisher fetches recent master history and retries at most three times if only the other generator's allowlisted outputs changed. Source changes, non-summary README edits, same-kind output changes, missing ancestry and stationary push failures stop publication; regenerate on current master. No force push is used.
+
+For hosted-equivalent Linux x64 CPython 3.11 installation, use `python -m pip install --require-hashes --only-binary=:all: --force-reinstall -r requirements-gif-linux-x64.lock`. Do not use this platform-specific lock for Windows. Review exact package hashes and graph when updating dependencies; do not bypass pip integrity checks.

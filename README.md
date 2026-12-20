@@ -32,7 +32,7 @@
 
 [Paper GIF](assets/real/AdityaSreevatsaK/starforge-paper.gif) · [Night still](assets/real/AdityaSreevatsaK/starforge-night-still.svg) · [Paper still](assets/real/AdityaSreevatsaK/starforge-paper-still.svg)
 
-The first complete real-data pipeline is verified in [GitHub Actions](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/workflows/owner-calendar.yml). All six real GIFs were tested for a complete 16-second loop and all twelve SVG assets were checked for the official source marker. GitHub's actual image-proxy playback should still be checked manually on this README.
+The first complete real-data pipeline is verified in [GitHub Actions](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/workflows/owner-calendar.yml). All six real GIFs were tested for a complete 16-second loop and all twelve SVG assets were checked for the official source marker. Automated live playback passed on the independent [consumer README](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test); human visual legibility and this upstream README's presentation remain separate checks.
 
 This is not a screenshot or estimate of GitHub's proprietary profile chart. It uses the authorised GitHub GraphQL calendar. GitHub documents that private and internal contributions require the optional read:user scope and the account's private-contribution visibility setting. The scheduled owner workflow currently uses the repository GITHUB_TOKEN, so treat its preview as API-visible public activity, not a verified private-inclusive total. It never converts example repository events into fictitious contributions.
 
@@ -46,7 +46,7 @@ This is not a screenshot or estimate of GitHub's proprietary profile chart. It u
 | **Celestial Cartographer**: a miniature observatory reveals activity chronologically | ![Synthetic dark observatory calendar](assets/stress/cartographer-night-still.svg) | ![Synthetic light observatory calendar](assets/stress/cartographer-paper-still.svg) |
 | **Starforge**: sparks travel from a forge to exact recorded dates, leaving permanent day-stars | ![Synthetic dark starforge calendar](assets/stress/starforge-night-still.svg) | ![Synthetic light starforge calendar](assets/stress/starforge-paper-still.svg) |
 
-Each design has eight source-controlled SVG representations across the two sample datasets, two themes and animated/still variants. The six native 16-second GIFs have been regenerated and committed by [the preview-generation workflow](.github/workflows/generate-gifs.yml) using Pillow and headless Chromium. The committed SVG stills above remain reliable reduced-motion alternatives. Actual playback through GitHub's image proxy still needs independent visual confirmation.
+Each design has eight source-controlled SVG representations across the two sample datasets, two themes and animated/still variants. The six native 16-second GIFs have been regenerated and committed by [the preview-generation workflow](.github/workflows/generate-gifs.yml) using Pillow and headless Chromium. The committed SVG stills above remain reliable reduced-motion alternatives. The independent official consumer gallery passed automated live GIF playback; synthetic showcase playback and human visual review are separate checks.
 
 ## Animated showcase
 
@@ -98,7 +98,7 @@ Open **http://localhost:8000/preview.html**. The gallery supports all three desi
 Optional animated GIF generation:
 
 ~~~powershell
-py -3 -m pip install pillow playwright
+py -3 -m pip install -r requirements-gif.txt
 py -3 -m playwright install chromium
 py -3 export_gif.py
 py -3 -m unittest tests/test_gif.py -v
@@ -141,8 +141,10 @@ Start with [AGENTS.md](AGENTS.md) when using AI coding agents, then [architectur
 
 **Reusable profile Action available on master, not installed into anyone's profile.** The read-only official GraphQL collector is separate from the older synthetic event contract. The [reusable Action](action.yml), [profile installation instructions](docs/PROFILE_INSTALLATION.md) and [owner-only automated refresh](.github/workflows/owner-calendar.yml) are included in master. Daily owner-preview refresh is enabled on this repository's default branch. No other repository or live profile is modified.
 
-The [public external consumer](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test) has passed [generation and publication](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test/actions/runs/50604403301). Next milestones: GitHub-hosted animation playback and legibility review, dependency lock acceptance and versioned release. See [ROADMAP](docs/ROADMAP.md).
+The [public external consumer](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test) has passed [generation and publication](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test/actions/runs/50604403301). Hosted Python wheel hash locking and automated consumer README playback passed PR #6. Post-merge owner and synthetic publication also passed. Next: rerun the external consumer on the hash-locked revision, human visual review and versioned release. See [ROADMAP](docs/ROADMAP.md).
 
 The migration excludes unrelated Studio concepts and obsolete radial/clustered/calendar prototype art. The original [draft PR #1](https://github.com/AdityaSreevatsaK/GitHub-Activity-Studio/pull/1) is retained as migration provenance.
 
 **Licence:** [MIT](LICENSE). A versioned Action release has not yet been published.
+
+For maintenance, see [agent instructions](AGENTS.md), [operations](docs/OPERATIONS.md), [current roadmap](docs/ROADMAP.md) and [project history](docs/MIGRATION.md).

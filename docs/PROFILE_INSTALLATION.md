@@ -2,7 +2,7 @@
 
 ## Status and boundaries
 
-The composite Action is implemented in action.yml and smoke-tested by the owner-calendar workflow in this repository. It can collect an official contribution calendar and write SVG/GIF files into the calling workflow's workspace.
+The composite Action is implemented in action.yml and verified in the owner workflow, isolated workspace smoke and an independent public reference repository. It can collect an official contribution calendar and write SVG/GIF files into the calling workflow's workspace.
 
 It does **not** commit or push files. A consumer workflow must explicitly grant contents: write and publish its own output. The owner's separate profile repository has not been modified or installed.
 
@@ -12,7 +12,7 @@ There is no versioned release tag yet. For a production consumer, pin uses to a 
 
 Use a separate test repository, not your GitHub profile repository. A verified public reference installation is [Constellation-Consumer-Test](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test). Copy [consumer-smoke.yml](../examples/consumer-smoke.yml) to .github/workflows/constellation-smoke.yml on its default branch. The workflow is manual, uses only contents: read, and tests all SVG variants, one GIF, obsolete-variant replacement, token refusal and preservation of previous output. Download the generated-only artifact from the run to inspect it. No repository contents are committed by this workflow.
 
-The sample references a reviewed full commit SHA rather than master. Review and update it once a newer revision has been accepted. External generation, rejection, preservation and publication passed with the repository token in [run 50604403301](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test/actions/runs/50604403301). Other accounts and token scopes still require their own acceptance.
+The sample references a reviewed full commit SHA rather than master. Review and update it once a newer revision has been accepted. External generation, rejection, preservation and publication passed with the repository token in [run 50604403301](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test/actions/runs/50604403301). That external run used the PR #5 revision. PR #6 hash-locked GIF generation passed isolated Action smoke; repeat external acceptance after updating the reference pin. Other accounts and token scopes still require their own acceptance.
 
 ## Optional publication
 
@@ -78,3 +78,5 @@ Use the repository token by default. Never publish private-derived activity with
 The owner-calendar workflow in GitHub-Constellation updates only that repository's assets and README summary. It does not publish into a consumer's profile. Scheduled GitHub Actions may run later than the configured cron time. A failed collection stops the workflow before replacing the previous committed assets.
 
 The [MIT licence](../LICENSE) is included. A stable release has not yet been published; pin a reviewed full commit SHA.
+
+The hosted GIF Action supports Linux x64 / Python 3.11 with a hash-verified wheel lock. On unsupported hosted platforms use SVG-only where tested or the portable local CLI. New repositories may use a different Git object format; the public reference's native branch clone verifies the exact triggering revision. See [operations](OPERATIONS.md).
