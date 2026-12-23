@@ -1,11 +1,11 @@
 # CPython 3.11 / glibc Linux x86-64 (GitHub-hosted Ubuntu).
 # SHA-256 values from the exact PyPI wheel release-file details:
-# https://pypi.org/project/pillow/12.3.0/#files
+# https://pypi.org/project/pillow/13.0.0/#files
 # https://pypi.org/project/playwright/1.65.3/#files
 # https://pypi.org/project/greenlet/3.5.6/#files
 # Playwright 1.65.3 has only greenlet as a Python runtime dependency:
 # https://github.com/microsoft/playwright-python/blob/ac446742fb7703105365fa01ace4e9a8023175f2/pyproject.toml
 # Pillow and greenlet have no required runtime Python dependencies.
-Pillow==12.3.0 --hash=sha256:23d27a3e0307ec2244cc51e7287b919aa68d097504ebe19df4e76a98a3eea5bd
+Pillow==13.0.0 --hash=sha256:a625df9a2a5597fa5e5266e01aefc82604bb85d291e3547981e863560d75da6c
 playwright==1.65.3 --hash=sha256:e1615b0858acfc20ca2b81bfdb74a0792a5e614889f296300d222446a55a77bf
 greenlet==3.5.6 --hash=sha256:1c20ea32a73d17b9b60e3371240e17b0068120c98a5ec01a224a7dd8c89733ba
