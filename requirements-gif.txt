@@ -1,5 +1,5 @@
 # Direct dependencies and observed greenlet version from successful owner render 48332143334.
 # Portable local version pins; GitHub-hosted Ubuntu uses requirements-gif-linux-x64.lock.
-Pillow==12.3.0
+Pillow==13.0.0
 playwright==1.65.3
 greenlet==3.5.6
