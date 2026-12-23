@@ -39,3 +39,29 @@ test('Starforge arrivals reveal exactly the visible recorded stars; stills never
   assert.equal((still.match(/class="data-star"/g)||[]).length,3);
   assert.ok(!still.includes('<animate'));
 });
+
+test('Comets keep moving through the loop and only ever travel between adjacent active dates',()=>{
+  const stress=JSON.parse(readFileSync(new URL('../fixtures/streak-demo.json',import.meta.url),'utf8'));
+  const everyDay=make(Array.from({length:365},(_,i)=>new Date(Date.UTC(2025,10,16+i)).toISOString().slice(0,10)));
+  for(const [snapshot,dense] of [[stress,true],[everyDay,true],[make(['2026-10-13','2026-10-14']),false]]){
+    const svg=api.render(snapshot,{design:'comet',animated:true});
+    const {cells}=api.parse(snapshot);
+    // A comet may use the outer half of a slot only where the run really continues over a week wrap.
+    const slot=(x,y,edge)=>cells.find(d=>Math.abs(d.x+6.8-x)<.1&&(Math.abs(d.y+6.8-y)<.1||
+      (d.row===(edge<0?0:6)&&cells[d.index+edge]?.active&&Math.abs(d.y+6.8+edge*9.7-y)<.1)));
+    const flights=[...svg.matchAll(/<use href="#comet-head" opacity="0"><animateMotion path="M(\S+) (\S+) V(\S+)"[^>]+keyTimes="0;([^;]+);([^;]+);1"/g)];
+    assert.ok(flights.length);
+    const moving=new Set();
+    for(const [,x,y0,y1,t0,t1] of flights){
+      const from=slot(x,y0,-1),to=slot(x,y1,1);
+      assert.ok(from&&to&&from.col===to.col&&from.index<to.index,'comet starts and ends on dates in one week');
+      assert.ok(cells.slice(from.index,to.index+1).every(d=>d.active),'no inactive date is crossed');
+      for(let i=Math.ceil(t0*1000);i<t1*1000;i++)moving.add(i);
+    }
+    if(dense)assert.ok(moving.size>=850,`a comet head moves for ${moving.size/10}% of the loop`);
+    for(const [,keys] of svg.matchAll(/keyTimes="([^"]+)"/g)){
+      const t=keys.split(';').map(Number);
+      assert.ok(t[0]===0&&t.at(-1)===1&&t.every((v,i)=>i===0||v>t[i-1]),'browsers drop animations with unordered keyTimes: '+keys);
+    }
+  }
+});
