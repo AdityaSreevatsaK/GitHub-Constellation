@@ -4,8 +4,8 @@ export function constellationEngine() {
   const X=156, Y=144, STEP=18.55, VSTEP=19.4, CELL=13.6, LOOP=16;
   const kinds=new Set(['commit','pr_opened','pr_merged','issue_opened','release']);
   const themes={
-    night:{bg:'#080f23',bg2:'#122640',text:'#f2f6ff',muted:'#a7b9d2',line:'#49617e',tile:'#182a43',tileBorder:'#39516d',future:'#111b30',accent:'#a3e9e4',sub:'#cbd7e9',flame:'#f3bd81',levels:['#448b9c','#4eacc6','#70cfd1','#c7f7e5'],ink:'#142943',paper:false},
-    paper:{bg:'#f9f6eb',bg2:'#e6eee7',text:'#20394b',muted:'#627986',line:'#a0b5b6',tile:'#e2e9e0',tileBorder:'#a9beb9',future:'#f0f0e7',accent:'#087e83',sub:'#3e666c',flame:'#b56a38',levels:['#9ac5c1','#64adaa','#278d94','#12636f'],ink:'#f9f6eb',paper:true}
+    night:{bg:'#080f23',bg2:'#122640',text:'#f2f6ff',muted:'#a7b9d2',line:'#49617e',tile:'#182a43',tileBorder:'#39516d',future:'#111b30',accent:'#a3e9e4',sub:'#cbd7e9',flame:'#f3bd81',levels:['#448b9c','#4eacc6','#70cfd1','#c7f7e5'],ink:'#142943',comet:{glow:'#ffc857',core:'#fff3cc',rim:'#ffbe4d'},paper:false},
+    paper:{bg:'#f9f6eb',bg2:'#e6eee7',text:'#20394b',muted:'#627986',line:'#a0b5b6',tile:'#e2e9e0',tileBorder:'#a9beb9',future:'#f0f0e7',accent:'#087e83',sub:'#3e666c',flame:'#b56a38',levels:['#9ac5c1','#64adaa','#278d94','#12636f'],ink:'#f9f6eb',comet:{glow:'#ff5a1f',core:'#fff1d6',rim:'#d43a00'},paper:true}
   };
   const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const validName=(v,where)=>{if(typeof v!=='string'||!v.trim()||v.length>180)throw Error('Invalid '+where);return v.trim();};
@@ -81,6 +81,58 @@ export function constellationEngine() {
   const n=v=>Number(v).toFixed(1).replace(/\.0$/,'');
   function starPath(cx,cy,r,points=4){let path='';for(let i=0;i<points*2;i++){const a=Math.PI*i/points-Math.PI/2,rad=i%2?r*.33:r;path+=(i?' L':'M')+n(cx+Math.cos(a)*rad)+' '+n(cy+Math.sin(a)*rad);}return path+' Z';}
   const pos=d=>({x:d.x+CELL/2,y:d.y+CELL/2});
+  // Comet choreography, in seconds. DAY_* bound the time spent on one date: 0.34s keeps
+  // the wave of cell ripples under three per second for each comet.
+  const FIRST=.2, SPAN=15.7, TAIL_DAYS=4, DRAIN_DAYS=2.5, DAY_MIN=.34, DAY_MAX=.4, OVERLAP=2.5, FLIGHT_WEEKS=4;
+  /** Split runs into flights of week segments and spread them so that comets overlap across the loop. */
+  function scheduleFlights(streaks) {
+    const flights=[];
+    for(const run of streaks){
+      const weeks=[];
+      for(const day of run){if(weeks.length&&weeks.at(-1)[0].col===day.col)weeks.at(-1).push(day);else weeks.push([day]);}
+      for(let i=0;i<weeks.length;i+=FLIGHT_WEEKS)flights.push({weeks:weeks.slice(i,i+FLIGHT_WEEKS)});
+    }
+    if(!flights.length)return flights;
+    // Alternate between the older and newer half so that simultaneous comets are far apart.
+    const half=Math.ceil(flights.length/2),order=flights.map((_,i)=>flights[i%2?half+(i-1)/2:i/2]);
+    for(const f of order){const days=f.weeks.flat().length;f.tail=Math.min(TAIL_DAYS,days);f.beats=days-1+DRAIN_DAYS;f.moving=days-f.weeks.length||1;}
+    const beats=order.reduce((sum,f)=>sum+f.beats,0);
+    const step=Math.min(DAY_MAX,Math.max(DAY_MIN,OVERLAP*SPAN/beats));
+    // Space starts by head travel alone (not week wraps or tail drain) so that dense data always has a head in motion.
+    const last=order.at(-1),lead=order.reduce((sum,f)=>sum+f.moving,0)-last.moving,spread=lead?(SPAN-last.beats*step)/lead:0;
+    let before=0;
+    for(const f of order){f.step=step;f.start=FIRST+Math.min(before*spread,SPAN-f.beats*step);before+=f.moving;}
+    return order;
+  }
+  /** Animated comets: a clipped tapering tail, a glowing head and one ripple per date reached. */
+  function cometLayer(streaks,p) {
+    const flights=scheduleFlights(streaks);
+    if(!flights.length)return '';
+    const key=t=>(t/LOOP).toFixed(4),timing='dur="16s" repeatCount="indefinite"';
+    const fade=(from,full,hold,to)=>`<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;${key(from)};${key(full)};${key(hold)};${key(to)};1" ${timing}/>`;
+    const travel=(x,y0,y1,t0,t1)=>`<animateMotion path="M${n(x)} ${n(y0)} V${n(y1)}" ${timing} calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;${key(t0)};${key(t1)};1"/>`;
+    const clips=[],tails=[],ripples=[],heads=[];
+    for(const {weeks,start,step,tail} of flights){
+      let t=start;
+      for(const [w,days] of weeks.entries()){
+        // At a week wrap the comet leaves through the Saturday slot and re-enters through the Sunday slot.
+        const lead=w>0?.5:0,exit=w<weeks.length-1?.5:0;
+        const a=pos(days[0]),b=pos(days.at(-1)),arrive=t+(days.length-1)*step,begin=t-lead*step,end=arrive+exit*step,top=a.y-lead*VSTEP,id='comet-'+days[0].date;
+        // Each week is its own path, so nothing is ever drawn between a Saturday and the next Sunday.
+        if(days.length>1){
+          clips.push(`<clipPath id="${id}"><rect x="${n(days[0].x)}" y="${n(days[0].y)}" width="${CELL}" height="${n(b.y-a.y+CELL)}" rx="3.1"/></clipPath>`);
+          tails.push(`<g clip-path="url(#${id})"><path d="M-6.8 0A6.8 6.8 0 0 0 6.8 0L1.2 ${n(-tail*VSTEP)}H-1.2Z" fill="url(#comet-tail)" opacity="0">${travel(a.x,top,b.y+DRAIN_DAYS*VSTEP,begin,arrive+DRAIN_DAYS*step)}${fade(begin-.15,begin,arrive,arrive+DRAIN_DAYS*step)}</path></g>`);
+          heads.push(`<use href="#comet-head" opacity="0">${travel(a.x,top,b.y+exit*VSTEP,begin,end)}${fade(begin-.15,begin,end,end+.2)}</use>`);
+        }else heads.push(`<use href="#comet-head" data-wrap-pulse="${days[0].date}" x="${n(a.x)}" y="${n(a.y)}" opacity="0">${fade(t-.15,t,t+.1,t+.4)}</use>`);
+        for(const day of days){const {x,y}=pos(day);
+          ripples.push(`<circle cx="${n(x)}" cy="${n(y)}" r="7" opacity="0"><animate attributeName="r" values="7;7;14;14" keyTimes="0;${key(t)};${key(t+.75)};1" ${timing}/><animate attributeName="opacity" values="0;0;.85;0;0" keyTimes="0;${key(t)};${key(t+.2)};${key(t+.75)};1" ${timing}/></circle>`);
+          t+=step;
+        }
+      }
+    }
+    return `<defs><linearGradient id="comet-tail" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${p.comet.glow}" stop-opacity="0"/><stop offset=".4" stop-color="${p.comet.rim}" stop-opacity=".7"/><stop offset="1" stop-color="${p.comet.rim}"/></linearGradient><radialGradient id="comet-glow"><stop offset=".3" stop-color="${p.comet.glow}" stop-opacity=".85"/><stop offset="1" stop-color="${p.comet.glow}" stop-opacity="0"/></radialGradient><g id="comet-head"><circle r="18" fill="url(#comet-glow)"/><circle r="6.2" fill="${p.comet.core}" stroke="${p.comet.rim}" stroke-width="2.4"/></g>${clips.join('')}</defs>`
+      +`<g class="shoot" pointer-events="none">${tails.join('')}<g fill="none" stroke="${p.comet.rim}" stroke-width="1.8">${ripples.join('')}</g>${heads.join('')}</g>`;
+  }
   function render(snapshot,options={}) {
     const model=parse(snapshot),design=options.design??'comet',theme=options.theme??'night',animated=options.animated!==false;
     if(!['comet','cartographer','starforge'].includes(design)||!themes[theme])throw Error('Unknown design/theme');
@@ -120,17 +172,6 @@ export function constellationEngine() {
         // A Saturday-to-Sunday wrap must not draw across unrecorded weekdays.
         for(let j=1;j<run.length;j++)if(run[j].col!==run[j-1].col){const a=pts[j-1],b=pts[j];add(`<circle class='week-wrap' data-wrap='${run[j-1].date}/${run[j].date}' cx='${n(a.x)}' cy='${n(a.y)}' r='3.4' stroke='${p.accent}' stroke-width='1.2' fill='none'/><circle class='week-wrap' cx='${n(b.x)}' cy='${n(b.y)}' r='3.4' stroke='${p.accent}' stroke-width='1.2' fill='none'/>`);}
         add(`<path data-streak="${k}" data-length="${run.length}" data-start="${run[0].date}" data-end="${run.at(-1).date}" d="${path}" fill="none" stroke="${p.accent}" stroke-opacity=".25" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`);
-        if(animated){const start=.7+k*11/Math.max(1,model.streaks.length),dur=Math.min(2.9,.9+run.length*.17),finish=start+dur;
-          const t0=(start/LOOP).toFixed(4),tm=((start+dur*.5)/LOOP).toFixed(4),t1=(finish/LOOP).toFixed(4);
-          if(run.length===2&&run[0].col!==run[1].col){
-            for(let j=0;j<2;j++){const d=run[j],point=pts[j];const a=(start+j*dur/2)/LOOP,b=(start+(j+.5)*dur/2)/LOOP,c=(start+(j+1)*dur/2)/LOOP;
-              add(`<circle class='shoot' data-wrap-pulse='${d.date}' cx='${n(point.x)}' cy='${n(point.y)}' r='3.7' fill='${p.flame}' opacity='0'><animate attributeName='opacity' values='0;0;1;0;0' keyTimes='0;${a.toFixed(4)};${b.toFixed(4)};${c.toFixed(4)};1' dur='16s' repeatCount='indefinite'/></circle>`);
-            }
-            continue;
-          }
-          add(`<path d="${path}" fill="none" stroke="url(#ribbon)" stroke-width="3.3" stroke-linecap="round" opacity=".8" stroke-dasharray="4 110"><animate attributeName="stroke-dashoffset" values="110;110;-110;-110" keyTimes="0;${t0};${t1};1" dur="16s" repeatCount="indefinite"/></path>`);
-          add(`<circle class="shoot" r="3.8" fill="${p.flame}"><animateMotion path="${path}" dur="16s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;${t0};${t1};1"/><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;${t0};${tm};${t1};1" dur="16s" repeatCount="indefinite"/></circle>`);
-        }
       }
     }
     // Distinct mechanics for cartographer and starforge are authored below the lattice.
@@ -175,6 +216,7 @@ export function constellationEngine() {
       }
       add(`<rect class="focus" x="${n(day.x-1)}" y="${n(day.y-1)}" width="${n(CELL+2)}" height="${n(CELL+2)}" rx="3" fill="none" stroke="${p.accent}" stroke-opacity="0"/><rect x="${n(day.x-2)}" y="${n(day.y-2)}" width="${n(CELL+4)}" height="${n(CELL+4)}" fill="transparent"/></a>`);
     }
+    if(design==='comet'&&animated)add(cometLayer(model.streaks,p));
     add(`<path d="M37 307 H1163" stroke="${p.line}" stroke-opacity=".5"/>`);
     if(design==='comet'){
       add(`<text x="40" y="329" ${small} fill="${p.accent}">${model.streaks.length} VERIFIED RUN${model.streaks.length===1?'':'S'}</text>`);
