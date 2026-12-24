@@ -5,7 +5,7 @@ See [development](DEVELOPMENT.md) for setup and local commands. The executable w
 | Suite | Coverage |
 |---|---|
 | tests/test_engine.mjs | v1/v2 parsing, 371 cells, date boundaries, validation, deduplication, intensity and deterministic SVG |
-| tests/test_motion.mjs | Comet adjacency/week wrap, design distinction, timing and stills |
+| tests/test_motion.mjs | Comet adjacency/week wrap, design distinction, timing, stills and reduced-motion coverage |
 | tests/test_official.mjs | GraphQL windows, response identity/coverage, validation, retries and rate limits |
 | tests/test_action.mjs | Invalid flags/identity, token consent, unsafe paths, symlinks, inventory and staged replacement |
 | tests/test_readme.mjs | Official-only summary, counts/timestamp and marker safety |

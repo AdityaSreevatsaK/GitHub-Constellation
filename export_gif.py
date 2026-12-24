@@ -27,7 +27,7 @@ def frame_durations(fps: int, seconds: int = LOOP_SECONDS) -> list[int]:
             for n in range(seconds * fps)]
 
 
-def save_gif(frames: list, target: Path, fps: int, *, colours: int = 96) -> None:
+def save_gif(frames: list, target: Path, fps: int, *, colours: int = 256) -> None:
     """One shared palette and explicitly coalesced identical frames retain a full loop."""
     from PIL import Image
 
@@ -42,7 +42,8 @@ def save_gif(frames: list, target: Path, fps: int, *, colours: int = 96) -> None
     montage = Image.new("RGB", (w * 2, h * 2))
     for i, frame in enumerate((0, len(frames)//4, len(frames)//2, 3*len(frames)//4)):
         montage.paste(frames[frame], ((i % 2) * w, (i // 2) * h))
-    palette = montage.quantize(colors=colours, method=Image.Quantize.MEDIANCUT)
+    # Median cut averages small bright areas away, which turned the orange comet tail brown.
+    palette = montage.quantize(colors=colours, method=Image.Quantize.FASTOCTREE)
     indexed = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in frames]
     # Pillow may discard identical trailing frames. Group and accumulate their
     # duration explicitly, so a 16-second 2 FPS sweep never ends at 13.5 sec.

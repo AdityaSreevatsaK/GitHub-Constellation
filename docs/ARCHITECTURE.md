@@ -64,14 +64,22 @@ For v2, the collector treats the GraphQL date as canonical, checks weekday/date 
 ## Rendering designs
 
 - **Comet Streaks:** only consecutive active dates are joined by motion. Isolated days remain stars. Weekend adjacency is handled without a false diagonal.
-- **Celestial Cartographer:** an observatory and scanning beam reveal recorded days chronologically; the calendar remains visible.
-- **Starforge:** bounded particles travel from the forge to true active-day cells. Particle count is capped for dense calendars, but every active date remains visible.
+- **Celestial Cartographer:** a bright scan beam crosses the year in 13 seconds while the telescope turns and sights along it. The beam leans back by one column so that it meets every date in chronological order; each active date flashes, pops in size and sends out a small ring as it is charted. The current month's label is lit, so the scan also reads clearly over empty weeks. The calendar remains visible.
+- **Starforge:** glowing sparks with short tails leave a pulsing forge in volleys, two per second, and fly for 1.6 seconds to true active-day cells, with a small flash on landing. At most 130 ordinary days get a spark; a busier calendar sends sparks to an even selection of its active days, but every active date remains visible.
 
-SVG output is self-contained and uses a 1200 by 390 viewBox. Native GIF output defaults to 720 by 234, two frames per second and a 16-second loop. The GIF encoder coalesces identical frames while retaining their durations, then verifies encoded duration and visible motion.
+Star radius follows the real count on a logarithmic scale; cell colour still follows the contribution level. The shared model also selects supernova days: at least half of the best day's count and at least 10, highest first, at most five, with ties going to the earlier date. All three designs use that one list:
+
+- **Comet Streaks:** the flare and shockwave start when a comet head is centred on the date. A supernova outside every run blooms without a comet.
+- **Celestial Cartographer:** the telescope and scan beam lock on as the beam reaches the date, then survey rings open.
+- **Starforge:** a supernova day always gets a heavy spark, in addition to the 130-spark cap for ordinary days.
+
+A settled supernova star fits inside one calendar slot. Bursts, rings and embers are drawn under the stars, fade out completely and are hidden by reduced motion, like every other moving effect; stills keep the gold stars. In Celestial Cartographer and Starforge the supernova stars stay fully gold for the whole loop. In Comet Streaks they dim briefly while their comet approaches. Bursts on close dates are staggered slightly so that each one can be read. The best supernova day is labelled in the strip under the lattice, joined to its star through the gutter beside its column, so the label never covers a date. The SVG description lists the supernova dates and counts.
+
+SVG output is self-contained and uses a 1200 by 390 viewBox. Native GIF output defaults to 720 by 234, two frames per second, a 16-second loop and one shared palette of up to 256 colours. The GIF encoder coalesces identical frames while retaining their durations, then verifies encoded duration and visible motion.
 
 ## Official collection and automation
 
-official_calendar.mjs sends two sequential GraphQL requests to api.github.com/graphql. The first covers 14 days and the second covers the remainder of the 53-week calendar window, keeping each request below a one-year range. Each attempt has a 20-second timeout. The collector validates returned login, ISO dates, weekday, non-negative integer counts, contribution-level consistency, duplicates and complete coverage. Missing or malformed days fail closed. Transient failures and explicit rate-limit responses receive up to three attempts per window; waits above 30 seconds fail closed.
+official_calendar.mjs sends two sequential GraphQL requests to api.github.com/graphql. The first requests the first 364 days of the 53-week calendar window but only its first 14 days are kept; the second requests and supplies the remaining days. Each request stays below a one-year range, and the long first range keeps GitHub's levels for the early days on a similar scale to the rest. Each attempt has a 20-second timeout. The collector validates returned login, ISO dates, weekday, non-negative integer counts, contribution-level consistency, duplicates and complete coverage. Missing or malformed days fail closed. Transient failures and explicit rate-limit responses receive up to three attempts per window; waits above 30 seconds fail closed.
 
 collect-contributions.mjs reads GH_TOKEN or GITHUB_TOKEN from the environment. It writes the v2 snapshot to a local path, normally local-output/, which is ignored by Git. The token and raw snapshot are not committed.
 

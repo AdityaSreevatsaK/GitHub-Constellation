@@ -21,7 +21,47 @@ const valid=()=>normaliseContributionResponses(sample(),{login,asOf,fetchedAt:'2
 test('fixed Sunday-first official calendar and split within one-year windows',()=>{
   assert.equal(calendarWindow(asOf).expectedDays,368);
   assert.equal(new Date(dateMillis(calendarWindow(asOf).start)).getUTCDay(),0);
-  assert.equal(queryWindows(asOf)[1].to,asOf);
+  assert.deepEqual(queryWindows('2026-12-24'),[
+    {from:'2025-12-21',to:'2026-12-19',acceptFrom:'2025-12-21',acceptTo:'2026-01-03'},
+    {from:'2026-01-04',to:'2026-12-24',acceptFrom:'2026-01-04',acceptTo:'2026-12-24'},
+  ]);
+});
+test('every weekday requests under one year within as_of and accepts contiguous slices',()=>{
+  for(let i=0;i<7;i++){
+    const end=iso(dateMillis('2026-12-20')+i*DAY),{start}=calendarWindow(end),[first,second]=queryWindows(end);
+    for(const {from,to,acceptFrom,acceptTo} of [first,second]){
+      assert.ok((dateMillis(to)-dateMillis(from))/DAY+1<365);
+      assert.ok(from>=start&&to<=end);
+      assert.ok(from<=acceptFrom&&acceptFrom<=acceptTo&&acceptTo<=to);
+    }
+    assert.equal(first.acceptFrom,start);
+    assert.equal(dateMillis(first.acceptTo)+DAY,dateMillis(second.acceptFrom));
+    assert.equal(second.acceptTo,end);
+  }
+});
+test('first 14 days keep long-range levels while its extra days are ignored',()=>{
+  const end='2026-12-24',counts={'2025-12-26':2,'2026-02-10':2,'2026-12-17':1374};
+  const names=['NONE','FIRST_QUARTILE','SECOND_QUARTILE','THIRD_QUARTILE','FOURTH_QUARTILE'];
+  // Simulates the inferred behaviour: levels graded against the busiest day in the requested range.
+  const responses=queryWindows(end).map(({from,to})=>{
+    const dates=[];
+    for(let ms=dateMillis(from);ms<=dateMillis(to);ms+=DAY)dates.push(iso(ms));
+    const max=Math.max(...dates.map(date=>counts[date]??0));
+    const contributionDays=dates.map(date=>{
+      const contributionCount=counts[date]??0;
+      return {date,weekday:new Date(dateMillis(date)).getUTCDay(),contributionCount,contributionLevel:names[Math.ceil(4*contributionCount/max)]};
+    });
+    return {data:{user:{login,contributionsCollection:{contributionCalendar:{weeks:[{contributionDays}]}}}}};
+  });
+  const extras=responses[0].data.user.contributionsCollection.contributionCalendar.weeks[0].contributionDays;
+  extras.push({...extras.at(-1)});
+  Object.assign(extras.find(d=>d.date==='2026-02-10'),{contributionCount:9,contributionLevel:'THIRD_QUARTILE'});
+  const snapshot=normaliseContributionResponses(responses,{login,asOf:end});
+  const active=snapshot.calendar_days.filter(d=>d.contribution_count).map(d=>[d.date,d.contribution_count,d.contribution_level]);
+  assert.deepEqual(active,[
+    ['2025-12-26',2,'FIRST_QUARTILE'],['2026-02-10',2,'FIRST_QUARTILE'],['2026-12-17',1374,'FOURTH_QUARTILE'],
+  ]);
+  assert.equal(snapshot.calendar_days.length,calendarWindow(end).expectedDays);
 });
 test('normalise date/count/level without inventing repository events',()=>{
   const p=valid(),m=api.parse(p);
@@ -47,7 +87,7 @@ test('all six variants render a source-specific GitHub legend and exact cells',(
   }
 });
 test('missing/duplicate days and identity mismatches fail closed',()=>{
-  const missing=sample();missing[0].data.user.contributionsCollection.contributionCalendar.weeks[0].contributionDays.pop();
+  const missing=sample();missing[0].data.user.contributionsCollection.contributionCalendar.weeks[0].contributionDays.splice(13,1);
   assert.throws(()=>normaliseContributionResponses(missing,{login,asOf}),/Incomplete/);
   const duplicate=sample(),ds=duplicate[0].data.user.contributionsCollection.contributionCalendar.weeks[0].contributionDays;
   ds.push({...ds[0]});

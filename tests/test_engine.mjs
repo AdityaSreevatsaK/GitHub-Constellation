@@ -30,7 +30,43 @@ test('all six unique designs/themes render calendar date metadata and distinct v
 test('animated exports have real motion, still exports have no animation elements or motion classes',()=>{for(const design of ['comet','cartographer','starforge'])for(const theme of ['night','paper']){const still=api.render(stress,{design,theme,animated:false});const moving=api.render(stress,{design,theme,animated:true});assert.ok(moving.length>still.length);assert.ok(!still.includes('<animate'));assert.ok(!still.includes('class="shoot"'));assert.ok(moving.includes('<animate'));assert.ok(moving.includes('16s'));assert.ok(still.includes('@media(prefers-reduced-motion:reduce)'));}});
 test('comet streaks link exactly adjacent observed dates',()=>{const m=api.parse(stress);const text=api.render(stress,{design:'comet'});assert.equal((text.match(/data-streak="\d+"/g)||[]).length,m.streaks.length);for(const run of m.streaks)assert.ok(text.includes(`data-start="${run[0].date}" data-end="${run.at(-1).date}"`));});
 test("cartographer's beam is distinct from starforge's individual spark targets",()=>{const cart=api.render(stress,{design:'cartographer'}),forge=api.render(stress,{design:'starforge'});assert.ok(cart.includes('class="beam"'));assert.ok(!cart.includes('data-target='));assert.equal((forge.match(/data-target=/g)||[]).length,65);assert.ok(!forge.includes('class="beam"'));});
-test('high-density snapshots stay bounded and preserve dates',()=>{const dates=[];let d=new Date('2025-11-16T12:00:00Z');while(d.toISOString().slice(0,10)<='2026-11-16'){dates.push(d.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()+1);}const p=base(dates,'2026-11-16T23:59:59Z');const m=api.parse(p);assert.equal(m.active.length,dates.length);assert.equal(m.streaks.length,1);const svg=api.render(p,{design:'starforge'});assert.ok((svg.match(/data-target=/g)||[]).length<=95);assert.equal((svg.match(/class="calendar-cell"/g)||[]).length,371);});
+test('high-density snapshots stay bounded and preserve dates',()=>{const dates=[];let d=new Date('2025-11-16T12:00:00Z');while(d.toISOString().slice(0,10)<='2026-11-16'){dates.push(d.toISOString().slice(0,10));d.setUTCDate(d.getUTCDate()+1);}const p=base(dates,'2026-11-16T23:59:59Z');const m=api.parse(p);assert.equal(m.active.length,dates.length);assert.equal(m.streaks.length,1);const svg=api.render(p,{design:'starforge'});assert.ok((svg.match(/data-target=/g)||[]).length<=130);assert.equal((svg.match(/class="calendar-cell"/g)||[]).length,371);});
 test('empty snapshots remain helpful with no invented stars and deterministic repeat renders',()=>{const p=base();const m=api.parse(p);assert.equal(m.active.length,0);const first=api.render(p,{design:'comet'});assert.equal(api.render(p,{design:'comet'}),first);assert.ok(first.includes('data-active="0"'));assert.ok(!first.includes('class="active-day"'));});
 test('invalid design and theme are rejected explicitly',()=>{assert.throws(()=>api.render(shared,{design:'snake'}));assert.throws(()=>api.render(shared,{theme:'ultraviolet'}));});
 test('complexity stays within an accessible GitHub profile SVG size',()=>{for(const design of ['comet','cartographer','starforge'])assert.ok(api.render(stress,{design,animated:true}).length<260000);});
+
+/** Official 371-day snapshot ending on Saturday 26 December 2026, from a map of cell index to count. */
+const official=counts=>{
+  const days=Array.from({length:371},(_,i)=>{const count=counts[i]??0;return {date:new Date(Date.UTC(2025,11,21+i)).toISOString().slice(0,10),contribution_count:count,contribution_level:count?'FIRST_QUARTILE':'NONE'};});
+  return {schema_version:'2-official-calendar',source:'github_contribution_calendar',visibility:'api_visible',user:{login:'sample-dev',url:'https://github.com/sample-dev'},as_of:'2026-12-26',fetched_at:'2026-12-26T00:00:00Z',window:{from:days[0].date,to:'2026-12-26'},displayed_contributions:days.reduce((sum,d)=>sum+d.contribution_count,0),calendar_days:days};
+};
+const supernovae=counts=>api.parse(official(counts)).supernovae.map(d=>d.index);
+test('supernova days need half of the best count and the minimum, best first, at most five, ties to the earlier date',()=>{
+  assert.deepEqual(supernovae({3:100,9:50,12:49,20:1}),[3,9],'exactly half qualifies');
+  assert.deepEqual(supernovae({3:9,9:9}),[],'nine is under the minimum even as the best day');
+  assert.deepEqual(supernovae({3:12,9:9,10:10}),[3,10],'the minimum also applies below the best day');
+  assert.deepEqual(supernovae({40:80,30:80,20:80,10:80,5:60,50:80,1:100}),[1,10,20,30,40],'cap and ties');
+  assert.deepEqual(supernovae({}),[]);
+});
+test('starforge always sends sparks to supernova days and spreads the full ordinary cap evenly',()=>{
+  const counts=Object.fromEntries(Array.from({length:371},(_,i)=>[i,1+i%4]));
+  Object.assign(counts,{101:1374,102:900,103:1000,368:800,370:700});
+  const svg=api.render(official(counts),{design:'starforge'}),targets=[...svg.matchAll(/data-target="([^"]+)"/g)].map(m=>m[1]);
+  const days=api.parse(official(counts)).supernovae.map(d=>d.date);
+  assert.equal(days.length,5);
+  for(const day of days)assert.ok(targets.includes(day),day+' has a spark');
+  assert.equal(targets.length,130+5);
+  const ordinary=api.parse(official(counts)).active.filter(d=>!days.includes(d.date)).map(d=>d.date);
+  const picks=ordinary.flatMap((day,i)=>targets.includes(day)?[i]:[]),gaps=picks.slice(1).map((v,i)=>v-picks[i]);
+  assert.deepEqual([picks[0],picks.at(-1)],[0,ordinary.length-1]);
+  assert.ok(Math.max(...gaps)-Math.min(...gaps)<=1,'no stretch of the year is skipped');
+  assert.equal(new Set(targets).size,targets.length);
+});
+test('the best-day label stays in the strip under the lattice wherever the best day falls',()=>{
+  for(const index of [0,6,182,364,370])for(const count of [10,1000000]){
+    const svg=api.render(official({[index]:count}),{design:'comet',animated:false});
+    const [,x,y,width,height]=svg.match(/class="nova-label"[^>]*><rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/).map(Number);
+    assert.ok(x>=147&&x+width<=1148.1,`day ${index} label spans ${x} to ${x+width}`);
+    assert.ok(y>=285&&y+height<=307,'clear of the last row and the footer rule');
+  }
+});

@@ -95,7 +95,7 @@ The example is illustrative, not a complete valid 53-week snapshot. A valid snap
 - displayed_contributions must equal the sum of all daily counts.
 - visibility is api_visible. This means the API-visible result, not a guarantee that all private activity is included.
 
-The official daily count is never transformed into synthetic event records. Its intensity uses GitHub's returned level, not contract-v1 mixed-unit thresholds.
+The official daily count is never transformed into synthetic event records. Its intensity uses GitHub's returned level, not contract-v1 mixed-unit thresholds. GitHub appears to grade levels relative to the requested range, so the first 14 days and the remaining days, which come from two overlapping long requests, may be on slightly different scales. See [data sources](DATA_SOURCES.md#2-official-github-contribution-calendar).
 
 ## Change policy
 
