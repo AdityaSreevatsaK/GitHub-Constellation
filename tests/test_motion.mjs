@@ -65,3 +65,36 @@ test('Comets keep moving through the loop and only ever travel between adjacent 
     }
   }
 });
+
+test('A comet supernova flares when its comet arrives, and one outside every run gets no comet',()=>{
+  const p=make(['2026-10-13','2026-10-14','2026-10-15','2026-10-20']);
+  p.activity[1].count=40;p.activity[3].count=30;
+  const svg=api.render(p,{design:'comet',animated:true});
+  assert.equal((svg.match(/data-nova=/g)||[]).length,2);
+  const ring=svg.match(/data-nova="2026-10-14".*?stroke-width="5"[^>]*><animate attributeName="r"[^>]+keyTimes="0;([^;]+);/)[1];
+  const [,t0,t1]=svg.match(/<use href="#comet-head" opacity="0"><animateMotion[^>]+keyTimes="0;([^;]+);([^;]+);1"/).map(Number);
+  assert.ok(Math.abs(ring-(t0+t1)/2)<.0002,'the shockwave starts as the head crosses the middle date');
+  assert.equal((svg.match(/<use href="#comet-head"/g)||[]).length,1);
+});
+
+test('Every animation is ordered for browsers and is switched off by reduced motion',()=>{
+  const p=make(['2025-11-20','2026-02-03','2026-02-04','2026-10-13','2026-10-14','2026-10-20','2026-11-15']);
+  p.activity[0].count=30;p.activity[4].count=40;p.activity[6].count=35;
+  for(const design of ['comet','cartographer','starforge']){
+    const svg=api.render(p,{design,animated:true}),open=[];
+    const rule=svg.match(/@media\(prefers-reduced-motion:reduce\)\{(.*?)\]\]>/)[1];
+    const covered=[...rule.matchAll(/\.([\w-]+)/g)].map(m=>m[1]);
+    // Walk the markup so that each animation is checked against the classes of all its ancestors.
+    for(const [,close,name,attributes,self] of svg.matchAll(/<(\/?)([a-zA-Z]+)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/g)){
+      if(close){open.pop();continue;}
+      if(name.startsWith('animate')){
+        const target=attributes.includes('attributeName="transform"')||attributes.includes('attributeName="opacity"')||attributes.includes("attributeName='opacity'");
+        const hidden=open.some(c=>c.some(v=>v==='shoot'||v==='beam')),reset=target&&open.at(-1).some(v=>covered.includes(v));
+        assert.ok(hidden||reset,`${design} keeps moving under reduced motion: <${name}${attributes}>`);
+        const keys=attributes.match(/keyTimes=["']([^"']+)/)[1].split(';').map(Number);
+        assert.ok(keys[0]===0&&keys.at(-1)===1&&keys.every((v,i)=>i===0||v>keys[i-1]),keys.join(';'));
+      }
+      if(!self)open.push((attributes.match(/class=["']([^"']*)/)?.[1]??'').split(' '));
+    }
+  }
+});

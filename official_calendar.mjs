@@ -23,12 +23,26 @@ export function calendarWindow(asOf) {
   return {start: iso(start), end: asOf, expectedDays: Math.round((end - start) / DAY) + 1};
 }
 
-/** Split into two < one-year GraphQL windows; all 365-371 visible days stay covered. */
+const LEADING_DAYS = 14;
+// 52 whole weeks: under GitHub's one-year maximum and shorter than the 365-371 day window.
+const LONG_RANGE_DAYS = 52 * 7;
+
+/**
+ * Two GraphQL windows, each under one year, that together cover all 365-371 visible days.
+ * from/to is the requested range; acceptFrom/acceptTo is the slice whose days are kept.
+ * Published data suggests GitHub grades contributionLevel relative to the requested range,
+ * so the leading days are requested within a long range, not graded on a 14-day scale.
+ */
 export function queryWindows(asOf) {
   const {start, end} = calendarWindow(asOf);
-  const midpoint = addDays(start, 13);
-  if (dateMillis(midpoint) >= dateMillis(end)) throw Error('Invalid contribution window');
-  return [{from: start, to: midpoint}, {from: addDays(midpoint, 1), to: end}];
+  const longEnd = addDays(start, LONG_RANGE_DAYS - 1);
+  const leadingEnd = addDays(start, LEADING_DAYS - 1);
+  const remainderStart = addDays(start, LEADING_DAYS);
+  if (dateMillis(longEnd) > dateMillis(end)) throw Error('Invalid contribution window');
+  return [
+    {from: start, to: longEnd, acceptFrom: start, acceptTo: leadingEnd},
+    {from: remainderStart, to: end, acceptFrom: remainderStart, acceptTo: end},
+  ];
 }
 
 const QUERY = [
@@ -65,17 +79,18 @@ export function normaliseContributionResponses(responses, {login, asOf, fetchedA
     if (!isObject(user) || typeof user.login !== 'string' || user.login.toLowerCase() !== login.toLowerCase()) throw Error('GitHub returned a different or missing user');
     const collection = user.contributionsCollection?.contributionCalendar;
     if (!isObject(collection) || !Array.isArray(collection.weeks)) throw Error('Missing official GitHub calendar weeks');
-    const {from, to} = windows[index];
+    const {acceptFrom, acceptTo} = windows[index];
     for (const week of collection.weeks) {
       if (!isObject(week) || !Array.isArray(week.contributionDays)) throw Error('Invalid GitHub calendar week');
       for (const day of week.contributionDays) {
         if (!isObject(day)) throw Error('Invalid GitHub calendar day');
         const stamp = dateMillis(day.date);
+        // Week padding and the long range's extra days are not source coverage.
+        if (day.date < acceptFrom || day.date > acceptTo) continue;
         if (!Number.isSafeInteger(day.contributionCount) || day.contributionCount < 0 || day.contributionCount > 1_000_000) throw Error('Invalid official contribution count');
         if (!levels.has(day.contributionLevel)) throw Error('Unrecognised GitHub contribution level');
         if (day.weekday !== new Date(stamp).getUTCDay()) throw Error('GitHub weekday/date mismatch');
         if ((day.contributionCount === 0) !== (day.contributionLevel === 'NONE')) throw Error('Contradictory GitHub contribution count and level');
-        if (day.date < from || day.date > to) continue; // Week-boundary padding is not source coverage.
         if (collected.has(day.date)) throw Error('Duplicate GitHub calendar day');
         collected.set(day.date, {date: day.date, contribution_count: day.contributionCount, contribution_level: day.contributionLevel});
       }
