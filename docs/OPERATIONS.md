@@ -26,7 +26,7 @@ For source-only changes, do not manually edit generated image files. Update rend
 
 - Inspect current tags/releases, default branch, open PRs, exact-head CI and latest production runs. Do not infer a release from an existing markdown file.
 - Verify external reference on the accepted hash-locked revision; preserve SHA-pinned examples and record the tested revision/run. Review real desktop/mobile gallery and accessibility with a human.
-- Confirm MIT licence, security reporting, supported platform and source/visibility caveats. Review [draft release notes](RELEASE_NOTES_v0.1.0.md).
+- Confirm MIT licence, security reporting, supported platform and source/visibility caveats. Review the [v0.1.0 release notes](RELEASE_NOTES_v0.1.0.md).
 - With explicit owner approval, create v0.1.0 pre-release at the accepted commit using GitHub's release interface if the connected API cannot create releases. Do not use moving master as a production consumer pin or claim that release publication happened before verifying it.
 - After publication, verify tag target, release page and consumer installation guidance. Keep profile installation a separate decision.
 

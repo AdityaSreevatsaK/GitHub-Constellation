@@ -1,5 +1,5 @@
 # Copy this file into a fresh sandbox repository at .github/workflows/constellation-smoke.yml.
-# Reviewed PR #10 merge commit, verified by the external consumer.
+# Reviewed PR #12 merge commit. External consumer evidence: https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test/actions/runs/51530498898
 # Update the full SHA only after reviewing a later accepted revision.
 name: Independent Constellation consumer smoke
 
@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: Collect all SVG variants using a read-only repository token
-        uses: AdityaSreevatsaK/GitHub-Constellation@7cc8825590df18b2b2d8ad97a36cdae021ce3e24
+        uses: AdityaSreevatsaK/GitHub-Constellation@4e45e5e7631d782422f98e6ea9b6dce467e652a6
         with:
           token: ${{ github.token }}
           design: all
@@ -34,7 +34,7 @@ jobs:
               assert ET.parse(p).getroot().attrib['data-source'] == 'github_contribution_calendar'
           PY
       - name: Exercise GIF-enabled generation and stale-variant replacement
-        uses: AdityaSreevatsaK/GitHub-Constellation@7cc8825590df18b2b2d8ad97a36cdae021ce3e24
+        uses: AdityaSreevatsaK/GitHub-Constellation@4e45e5e7631d782422f98e6ea9b6dce467e652a6
         with:
           token: ${{ github.token }}
           design: comet
@@ -57,7 +57,7 @@ jobs:
       - name: Confirm non-default token refusal
         id: rejected
         continue-on-error: true
-        uses: AdityaSreevatsaK/GitHub-Constellation@7cc8825590df18b2b2d8ad97a36cdae021ce3e24
+        uses: AdityaSreevatsaK/GitHub-Constellation@4e45e5e7631d782422f98e6ea9b6dce467e652a6
         with:
           token: intentionally-invalid-test-token
           output-dir: sandbox-output
