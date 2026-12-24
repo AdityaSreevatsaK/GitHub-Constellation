@@ -75,7 +75,7 @@ Star radius follows the real count on a logarithmic scale; cell colour still fol
 
 A settled supernova star fits inside one calendar slot. Bursts, rings and embers are drawn under the stars, fade out completely and are hidden by reduced motion, like every other moving effect; stills keep the gold stars. In Celestial Cartographer and Starforge the supernova stars stay fully gold for the whole loop. In Comet Streaks they dim briefly while their comet approaches. Bursts on close dates are staggered slightly so that each one can be read. The best supernova day is labelled in the strip under the lattice, joined to its star through the gutter beside its column, so the label never covers a date. The SVG description lists the supernova dates and counts.
 
-SVG output is self-contained and uses a 1200 by 390 viewBox. Native GIF output defaults to 720 by 234, two frames per second and a 16-second loop. The GIF encoder coalesces identical frames while retaining their durations, then verifies encoded duration and visible motion.
+SVG output is self-contained and uses a 1200 by 390 viewBox. Native GIF output defaults to 720 by 234, two frames per second, a 16-second loop and one shared palette of up to 256 colours. The GIF encoder coalesces identical frames while retaining their durations, then verifies encoded duration and visible motion.
 
 ## Official collection and automation
 
