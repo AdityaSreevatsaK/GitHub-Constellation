@@ -1,5 +1,5 @@
 # Copy this file into a fresh sandbox repository at .github/workflows/constellation-smoke.yml.
-# Reviewed PR #12 merge commit. External consumer evidence: PENDING CONSUMER RUN
+# Reviewed PR #12 merge commit. External consumer evidence: https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test/actions/runs/51530498898
 # Update the full SHA only after reviewing a later accepted revision.
 name: Independent Constellation consumer smoke
 

@@ -51,8 +51,8 @@ All results are from 24 December 2026.
 | [Quality gate](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/51520483855) at `4e45e5e` | Rendering, data validation, Action safety, GIF and publishing tests, an offline browser check of the sample gallery, and reproducible sample SVGs | Passed |
 | [Isolated Action check](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/51519236712) at `411c981`, whose files are identical to `4e45e5e` | All 12 SVGs and one GIF generated in a clean workspace, refusal of an invalid token, and existing images kept after a failure | Passed |
 | Owner [calendar refresh](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/51520483914) and [sample GIF publication](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/51520483870) at `4e45e5e` | This repository's own images generated and published | Passed |
-| Independent repository, pinned to `4e45e5e` | All 12 SVGs and six GIFs generated and published using the repository's own token, refusal of an invalid token, and existing images kept after a failure | PENDING CONSUMER RUN |
-| Live playback on GitHub | Movement of the six animated SVGs in the independent repository's README, at a desktop width in light mode and a mobile width in dark mode | PENDING LIVE GALLERY RUN |
+| [Independent repository](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test/actions/runs/51530498898), pinned to `4e45e5e` | All 12 SVGs and six GIFs generated and published using the repository's own token, refusal of an invalid token, and existing images kept after a failure | Passed |
+| Automated [live playback check](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/51530979265) on GitHub | Movement of the six animated SVGs in the independent repository's README, after the run above published them, at a desktop width in light mode and a mobile width in dark mode | Passed |
 
 The playback check detects movement. It does not judge legibility, contrast or labels.
 

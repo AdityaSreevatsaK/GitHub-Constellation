@@ -113,8 +113,8 @@ The exact latest run status must be checked in GitHub Actions before reporting i
 
 ## Known limitations
 
-1. Live consumer README GIF playback passed automated desktop/mobile checks on 20 and 23 December. The consumer README now shows animated SVGs, whose live playback passed automated desktop/mobile checks on 24 December, before the PR #12 images were published. Playback of the PR #12 images: PENDING LIVE GALLERY RUN. Human legibility review and broader browser/theme coverage remain outstanding. Native GIFs cannot honour reduced-motion preferences directly; static SVGs remain available.
-2. The owner Action and workflow are tested in this repository. A clean external public consumer passed end-to-end acceptance on revisions up to the PR #10 merge. Acceptance of the PR #12 merge: PENDING CONSUMER RUN. Other account/token configurations and private-inclusive visibility remain unverified.
+1. Live consumer README GIF playback passed automated desktop/mobile checks on 20 and 23 December. The consumer README now shows animated SVGs, whose live playback passed automated desktop/mobile checks on 24 December, first for the PR #10 images and then for the PR #12 images. Human legibility review and broader browser/theme coverage remain outstanding. Native GIFs cannot honour reduced-motion preferences directly; static SVGs remain available.
+2. The owner Action and workflow are tested in this repository. A clean external public consumer passed end-to-end acceptance of the PR #12 merge on 24 December, after passing on earlier revisions. Other account/token configurations and private-inclusive visibility remain unverified.
 3. The collector fails closed after bounded retries; waits longer than 30 seconds are not attempted.
 4. The browser gallery is synthetic-only. Real account previews are generated through the CLI/Action pipeline.
 5. MIT licence included. Any versioned releases are listed on the [releases page](https://github.com/AdityaSreevatsaK/GitHub-Constellation/releases).
