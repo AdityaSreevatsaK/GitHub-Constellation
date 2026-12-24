@@ -12,6 +12,7 @@
 | Reusable Action staging, consent and failure preservation | Isolated workspace smoke: [PR #6](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50605670284), [PR #9](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/51380477669) |
 | Independent public consumer, hash-locked since 23 December | [Run 51507866587](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test/actions/runs/51507866587) on 24 December, pinned to the PR #10 merge 7cc8825590df18b2b2d8ad97a36cdae021ce3e24, with Pillow 13.0.0. Earlier runs: [51385368966](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test/actions/runs/51385368966) on 23 December, pinned to the PR #9 merge 5c60ef6b5e3cc761af878cee04cdbcbd99062b32, [51373747277](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test/actions/runs/51373747277) on 23 December, pinned to the PR #8 merge 02f5780b6f9df66c9930df854f1fc4e3c5bb2298, and [50604403301](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test/actions/runs/50604403301) on 20 December, pinned to PR #5. Each published 12 SVGs and six GIFs. The consumer README has shown the six animated SVGs instead of GIFs since 24 December |
 | Live GitHub README playback of GIFs | [Run 50605670240](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50605670240), 12/12 observed motion checks in the external README; 720px desktop and 324px mobile image widths. Later runs also passed 12/12: [50608282197](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50608282197) on 20 December, and [51422834666](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/51422834666) on 23 December after the consumer published the PR #9 images |
+| Live GitHub README playback of animated SVGs | [Run 51508644949](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/51508644949) on 24 December at commit 9937dd40ced6e27d71801840c8a0412da1805c21, 12/12 observed motion checks in the external README after the consumer published the PR #10 images; 1200x390 SVGs, about 838px desktop and 324px mobile image widths |
 | Hosted Python wheel integrity | PR #6 quality gates and isolated Action smoke passed with Linux x64 / CPython 3.11 hash lock; versions unchanged |
 | PR #6 production validation | [Master CI](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50606008129), [owner refresh](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50606008049), [synthetic publication](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/50606008026) all passed |
 | Bolder Comet Streaks motion (PR #9) | Merged 23 December at 5c60ef6b5e3cc761af878cee04cdbcbd99062b32. [Master CI](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/51382213948), [owner refresh](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/51382214071) and [synthetic publication](https://github.com/AdityaSreevatsaK/GitHub-Constellation/actions/runs/51382214108) all passed |
@@ -24,8 +25,7 @@ The first post-PR #4 owner publication failed from concurrent master movement; s
 
 | Capability | State / boundary |
 |---|---|
-| Human visual acceptance | Partial: automated GIF playback passed; human review of labels, contrast and narrow-width legibility remains |
-| Live README playback of animated SVGs | Unverified: live gallery runs up to 23 December covered GIFs only. The check now expects the animated SVGs |
+| Human visual acceptance | Partial: automated GIF and SVG playback passed; human review of labels, contrast and narrow-width legibility remains |
 | Python dependency security | Partial: Pillow 12.3.0 had 44 open Dependabot alerts (5 critical, 24 high, 15 medium). The PR #10 upgrade to 13.0.0 fixed 43. Only alert #44, CVE-2026-137940 (medium), remains open: it affects ImageMath, which this project does not use, and has no released fix |
 | Token/identity coverage | Repository token and invalid-token refusal verified; other accounts, permission/rate-limit live cases and private-inclusive visibility are not certified |
 | Versioned public release | Planned: draft [v0.1.0 notes](RELEASE_NOTES_v0.1.0.md); no published release/tag verified at audit |
@@ -36,12 +36,11 @@ The first post-PR #4 owner publication failed from concurrent master movement; s
 
 ## Priorities (in order)
 
-1. Run the live gallery check against the consumer README's animated SVGs and record the result.
-2. Human review of actual public README in desktop/mobile light/dark presentation; preserve all three mechanics and date-grid clarity. Attach dated observations or screenshots. Automated motion evidence is not a human legibility judgement.
-3. Review release notes, current tags/releases, licence and security path. Obtain explicit release approval and publish v0.1.0 pre-release at the accepted SHA. See [operations](OPERATIONS.md).
-4. Keep CVE-2026-137940 under review and upgrade Pillow once a fix is released. Then update the external reference pin and the [consumer example](../examples/consumer-smoke.yml), and repeat external acceptance.
-5. Optional: enable consumer daily refresh only with agreement and after acceptance; improve mobile labels, reduce unnecessary browser provisioning, review Node-runtime deprecation notices for pinned Actions. Broaden platform and token coverage only with evidence and tests.
-6. Consider a configurable Action as-of input, restricted-contribution indicator or additional features only if useful and compatible with the data contract. Avoid adding an unrelated dashboard or duplicating Studio experiments.
+1. Human review of actual public README in desktop/mobile light/dark presentation; preserve all three mechanics and date-grid clarity. Attach dated observations or screenshots. Automated motion evidence is not a human legibility judgement.
+2. Review release notes, current tags/releases, licence and security path. Obtain explicit release approval and publish v0.1.0 pre-release at the accepted SHA. See [operations](OPERATIONS.md).
+3. Keep CVE-2026-137940 under review and upgrade Pillow once a fix is released. Then update the external reference pin and the [consumer example](../examples/consumer-smoke.yml), and repeat external acceptance.
+4. Optional: enable consumer daily refresh only with agreement and after acceptance; improve mobile labels, reduce unnecessary browser provisioning, review Node-runtime deprecation notices for pinned Actions. Broaden platform and token coverage only with evidence and tests.
+5. Consider a configurable Action as-of input, restricted-contribution indicator or additional features only if useful and compatible with the data contract. Avoid adding an unrelated dashboard or duplicating Studio experiments.
 
 ## Deprecated
 
