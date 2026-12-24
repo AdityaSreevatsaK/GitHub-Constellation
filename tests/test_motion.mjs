@@ -65,3 +65,14 @@ test('Comets keep moving through the loop and only ever travel between adjacent 
     }
   }
 });
+
+test('A comet supernova flares when its comet arrives, and one outside every run gets no comet',()=>{
+  const p=make(['2026-10-13','2026-10-14','2026-10-15','2026-10-20']);
+  p.activity[1].count=40;p.activity[3].count=30;
+  const svg=api.render(p,{design:'comet',animated:true});
+  assert.equal((svg.match(/data-nova=/g)||[]).length,2);
+  const ring=svg.match(/data-nova="2026-10-14".*?stroke-width="5"[^>]*><animate attributeName="r"[^>]+keyTimes="0;([^;]+);/)[1];
+  const [,t0,t1]=svg.match(/<use href="#comet-head" opacity="0"><animateMotion[^>]+keyTimes="0;([^;]+);([^;]+);1"/).map(Number);
+  assert.ok(Math.abs(ring-(t0+t1)/2)<.0002,'the shockwave starts as the head crosses the middle date');
+  assert.equal((svg.match(/<use href="#comet-head"/g)||[]).length,1);
+});

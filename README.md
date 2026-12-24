@@ -46,6 +46,8 @@ This is not a screenshot or estimate of GitHub's proprietary profile chart. It u
 | **Celestial Cartographer**: a miniature observatory reveals activity chronologically | ![Synthetic dark observatory calendar](assets/stress/cartographer-night-still.svg) | ![Synthetic light observatory calendar](assets/stress/cartographer-paper-still.svg) |
 | **Starforge**: sparks travel from a forge to exact recorded dates, leaving permanent day-stars | ![Synthetic dark starforge calendar](assets/stress/starforge-night-still.svg) | ![Synthetic light starforge calendar](assets/stress/starforge-paper-still.svg) |
 
+**Supernova days:** the biggest days of the year burst open and settle as large gold stars, and the best one carries a small label. A day qualifies with at least half of the best day's count and at least 10, up to five days. Every star's size follows its real count. The synthetic samples stay below that minimum, so they show no supernovae.
+
 Each design has eight source-controlled SVG representations across the two sample datasets, two themes and animated/still variants. The six native 16-second GIFs have been regenerated and committed by [the preview-generation workflow](.github/workflows/generate-gifs.yml) using Pillow and headless Chromium. The committed SVG stills above remain reliable reduced-motion alternatives. The independent official consumer gallery passed automated live GIF playback; synthetic showcase playback and human visual review are separate checks.
 
 ## Animated showcase
