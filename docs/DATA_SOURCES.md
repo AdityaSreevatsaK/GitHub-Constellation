@@ -19,7 +19,18 @@ A missing event means no event was supplied. It does not establish that GitHub r
 
 The implemented official collector queries GitHub GraphQL at https://api.github.com/graphql. It requests the selected user's contributionsCollection.contributionCalendar, including daily date, weekday, contributionCount and contributionLevel. The response is normalised into contract v2, not event contract v1.
 
-The collection window is a 53-week display: Sunday 52 weeks before the week containing the as-of date through the as-of date. The collector splits this into two sequential GraphQL requests: the first 14 days and the remaining dates. It does not assume the GraphQL week padding outside each requested window is coverage.
+The collection window is a 53-week display: Sunday 52 weeks before the week containing the as-of date through the as-of date. The collector makes two sequential GraphQL requests, each under one year:
+
+| Request | Requested range | Accepted slice |
+|---|---|---|
+| 1 | First 364 days of the window | First 14 days only |
+| 2 | Day 15 through the as-of date | The whole range |
+
+Days outside an accepted slice, including GraphQL week padding, are ignored: they need a valid date but are not otherwise checked and never count as coverage. Every accepted day is fully validated.
+
+The first request is long because GitHub appears to compute contributionLevel relative to the requested range. This is an inference from published output, not documented GitHub behaviour: when the first 14 days were requested alone, a day with 2 contributions was FOURTH_QUARTILE, while days with 2 contributions later in the same calendar were FIRST_QUARTILE. Levels are still GitHub's own and are never recalculated.
+
+Known limit: the two ranges are not identical, so their scales may still differ slightly. The first excludes the as-of date's own Sunday-first week (one to seven days), and the second excludes the first 14 days. A very large day in either gap affects only one scale.
 
 Validation rejects:
 
