@@ -151,14 +151,20 @@ export function constellationEngine() {
   }
   // Supernova effects. All of them are decoration: they start on the day's own star and fade out completely.
   const NOVA_GAP=.3, NOVA_END=15.9;
-  // The cartographer's beam starts at SCAN_X and crosses SCAN_TRAVEL units in SCAN_SECONDS.
-  const SCAN_X=159, SCAN_TRAVEL=970, SCAN_SECONDS=.82*LOOP;
+  // The cartographer's beam crosses one week column in SCAN_WEEK seconds, starting at SCAN_START. It leans back
+  // by one column over the seven rows, so it meets every date in true chronological order.
+  const SCAN_START=.2, SCAN_WEEK=.245, SCAN_END=SCAN_START+COLS*SCAN_WEEK, LATTICE_MID=Y+3*VSTEP+CELL/2, LEAN=STEP/7/VSTEP;
+  const scanMoment=day=>SCAN_START+(day.index+.5)/7*SCAN_WEEK;
+  const scanX=(seconds,y=LATTICE_MID)=>X+CELL/2+STEP*((seconds-SCAN_START)/SCAN_WEEK-.5)-(y-LATTICE_MID)*LEAN;
+  // Starforge: at most FORGE_CAP ordinary sparks, each FORGE_FLIGHT seconds in the air, launched over FORGE_SEND
+  // seconds in volleys. FORGE_BEAT keeps the forge's pulse at two per second.
+  const FORGE_CAP=130, FORGE_FLIGHT=1.6, FORGE_SEND=12, FORGE_BEAT=.5;
   /** Animate one attribute through [seconds, value] stops, holding the first and last values for the rest of the loop. */
   function track(attribute,stops) {
     let last=0;
     const keys=stops.map(([seconds])=>(last=Math.min(9999,Math.max(last+1,Math.round(seconds/LOOP*1e4))))/1e4);
     const values=[stops[0][1],...stops.map(stop=>stop[1]),stops.at(-1)[1]].join(';');
-    const element=attribute==='scale'?'<animateTransform attributeName="transform" type="scale"':`<animate attributeName="${attribute}"`;
+    const element=attribute==='scale'||attribute==='rotate'?`<animateTransform attributeName="transform" type="${attribute}"`:`<animate attributeName="${attribute}"`;
     return `${element} values="${values}" keyTimes="0;${keys.join(';')};1" dur="16s" repeatCount="indefinite"/>`;
   }
   /** Light rays: four long spikes on the axes and four shorter ones between them. */
@@ -172,6 +178,83 @@ export function constellationEngine() {
     const bursts=new Map();let previous=-1;
     for(const day of days){previous=Math.max(moment(day),previous+NOVA_GAP);bursts.set(day.date,previous);}
     return bursts;
+  }
+  /** Pick `cap` days at even steps through the list, always including the first and the last. */
+  function spreadPick(days,cap) {
+    return days.length<=cap?days:Array.from({length:cap},(_,i)=>days[Math.round(i*(days.length-1)/(cap-1))]);
+  }
+  /** Each month tab lights as the beam enters the month and stays lit until the next one takes over. */
+  function monthTabs(monthLabels,p) {
+    const lit=monthLabels.map(item=>scanMoment({index:item.c*7}));
+    return monthLabels.map((item,i)=>{
+      const until=lit[i+1]??SCAN_END+.6,x=X+item.c*STEP;
+      return `<g class="shoot" opacity="0" pointer-events="none"><rect x="${n(x-5)}" y="114.6" width="${10+item.text.length*7}" height="14" rx="4" fill="${p.accent}"/><text x="${n(x)}" y="125" font-size="9.6" font-weight="800" letter-spacing=".8" fill="${p.ink}">${item.text}</text>${track('opacity',[[lit[i]-.08,0],[lit[i],1],[until,1],[until+.25,0]])}</g>`;
+    }).join('');
+  }
+  /** The survey: scan beam and one ping per ordinary date. */
+  function surveyLayer(model,novas,p) {
+    const light=p.paper?p.accent:'#eafffb',parts=[];
+    parts.push(`<defs><clipPath id="survey-area"><rect x="147" y="126" width="1001" height="162"/></clipPath><linearGradient id="survey-wake"><stop stop-color="${p.accent}" stop-opacity="0"/><stop offset="1" stop-color="${p.accent}" stop-opacity="${p.paper?'.42':'.5'}"/></linearGradient><radialGradient id="ping-glow"><stop stop-color="${p.comet.core}"/><stop offset=".5" stop-color="${p.comet.glow}" stop-opacity=".85"/><stop offset="1" stop-color="${p.comet.glow}" stop-opacity=".1"/></radialGradient><g id="ping"><circle r="10" fill="url(#ping-glow)"/><circle r="10" fill="none" stroke="${p.comet.rim}" stroke-width="2.2"/></g></defs>`);
+    const sweep=`<animateTransform attributeName="transform" type="translate" values="${[0,SCAN_START,SCAN_END,LOOP].map(t=>n(scanX(Math.min(SCAN_END,Math.max(SCAN_START,t))))+' '+n(LATTICE_MID)).join(';')}" keyTimes="0;${(SCAN_START/LOOP).toFixed(4)};${(SCAN_END/LOOP).toFixed(4)};1" dur="16s" repeatCount="indefinite"/>`;
+    parts.push(`<g class="beam" pointer-events="none" clip-path="url(#survey-area)"><g>${sweep}<g transform="skewX(${(-Math.atan(LEAN)*180/Math.PI).toFixed(2)})"><rect x="-110" y="-77" width="110" height="153" fill="url(#survey-wake)"/><path d="M0 -77V76" stroke="${p.accent}" stroke-opacity=".45" stroke-width="10"/><path d="M0 -80V79" stroke="${light}" stroke-width="3"/></g></g>${track('opacity',[[SCAN_START-.15,0],[SCAN_START,1],[SCAN_END,1],[SCAN_END+.4,0]])}</g>`);
+    const pings=model.active.filter(day=>!novas.has(day.date)).map(day=>{
+      const {x,y}=pos(day),at=scanMoment(day),reach=Math.min(2,1.3+.08*Math.log2(1+day.units));
+      return `<g transform="translate(${n(x)} ${n(y)})"><use href="#ping" opacity="0">${track('scale',[[at,.4],[at+.2,1.1],[at+1,n(reach*10)/10]])}${track('opacity',[[at,0],[at+.03,1],[at+.4,.9],[at+1,0]])}</use></g>`;
+    });
+    parts.push(`<g class="shoot" pointer-events="none">${pings.join('')}</g>`);
+    return parts.join('');
+  }
+  /** Where the telescope looks: up and down the moving beam, and straight at each supernova as it bursts. */
+  function telescopeAim(bursts,novaDays) {
+    const aims=novaDays.map(day=>({t:bursts.get(day.date),...pos(day)}));
+    for(let i=0,t=SCAN_START;t<SCAN_END-.4;i++,t+=1.3)if(aims.every(aim=>Math.abs(aim.t-t)>.6)){const y=LATTICE_MID+(i%2?3:-3)*VSTEP;aims.push({t,x:scanX(t,y),y});}
+    return aims.sort((a,b)=>a.t-b.t);
+  }
+  function telescope(p,aims) {
+    let sight='',turn='';
+    if(aims){
+      const first=aims[0],last=aims.at(-1),light=p.paper?p.accent:'#eafffb',stops=[];
+      // The tube rests at 44 degrees above the horizon, so turns are measured from there.
+      const degrees=(x,y)=>n(Math.atan2(y-196,x-71)*180/Math.PI+44)+' 37 31';
+      for(let i=0;i<aims.length;i++){
+        const a=aims[i],b=aims[i+1];stops.push([a.t,degrees(a.x,a.y)]);
+        if(b)for(const f of [.25,.5,.75])stops.push([a.t+f*(b.t-a.t),degrees(a.x+f*(b.x-a.x),a.y+f*(b.y-a.y))]);
+      }
+      stops.push([last.t+.5,degrees(last.x,last.y)],[LOOP-.1,degrees(first.x,first.y)]);
+      turn=track('rotate',stops);
+      const follow=['x','y'].map(axis=>track(axis+'2',aims.map(aim=>[aim.t,n(aim[axis])]))).join('');
+      const spot=['x','y'].map(axis=>track('c'+axis,aims.map(aim=>[aim.t,n(aim[axis])]))).join('');
+      const show=track('opacity',[[first.t-.15,0],[first.t,1],[last.t+.3,1],[last.t+.8,0]]);
+      const line=(width,opacity)=>`<line x1="71" y1="196" x2="${n(first.x)}" y2="${n(first.y)}" stroke="${light}" stroke-width="${width}" stroke-opacity="${opacity}" stroke-linecap="round">${follow}</line>`;
+      sight=`<g class="shoot" pointer-events="none" opacity="0">${line(9,'.2')}${line(1.8,'.85')}<circle cx="${n(first.x)}" cy="${n(first.y)}" r="8" fill="${light}" fill-opacity=".3" stroke="${light}" stroke-width="2">${spot}</circle>${show}</g>`;
+    }
+    return sight+`<g transform="translate(34 165)" stroke="${p.sub}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M37 38 L19 72 M37 38 L55 72 M19 72 H55"/><path d="M6 76 H68" stroke-opacity=".45"/><g class="aim">${turn}<path d="M12 34 L43 4 L58 20 L27 50 Z" fill="${p.paper?'#d6e6dc':'#203d59'}"/><path d="M7 30 L17 40 M55 13 L65 23" stroke-width="5"/></g><circle cx="37" cy="31" r="7" fill="${p.flame}" stroke="${p.flame}"/><circle cx="37" cy="31" r="2.4" fill="${p.text}"/></g>`;
+  }
+  /** One flight per picked date, in date order: `launch` and `land` in seconds, and the arc between them. */
+  function forgeFlights(model,novas) {
+    const picked=[...spreadPick(model.active.filter(day=>!novas.has(day.date)),FORGE_CAP),...model.supernovae].sort((a,b)=>a.index-b.index);
+    const step=Math.min(1.2,FORGE_SEND/Math.max(1,picked.length));
+    return picked.map((day,j)=>{
+      // Sparks leave in the first half of each beat, so the forge visibly fires in volleys.
+      const due=j*step,beat=Math.floor(due/FORGE_BEAT+1e-6)*FORGE_BEAT,launch=.05+beat+(due-beat)*.5;
+      const {x,y}=pos(day),lift=50+(x-64)*(.08+(j*5%7)*.022);
+      return {day,beat,launch,land:launch+FORGE_FLIGHT,path:`M64 230Q${n((64+x)/2)} ${n(Math.min(230,y)-lift)} ${n(x)} ${n(y)}`};
+    });
+  }
+  /** Ordinary and supernova sparks in flight, their landing flashes and the forge's pulse. */
+  function forgeLayer(flights,bursts,p) {
+    if(!flights.length)return '';
+    const {glow,core,rim}=p.comet,sparks=[],flashes=[];
+    for(const {day,launch,land,path} of flights){
+      const burst=bursts.get(day.date),end=burst??land,start=burst===undefined?launch:Math.max(.05,burst-1.35);
+      sparks.push(`<use href="#${burst===undefined?'spark':'nova-spark'}" data-target="${day.date}" opacity="0"><animateMotion path="${path}" rotate="auto" dur="16s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;${(start/LOOP).toFixed(4)};${(end/LOOP).toFixed(4)};1"/>${track('opacity',[[start,0],[start+.08,1],[end,1],[end+.05,0]])}</use>`);
+      if(burst!==undefined)continue;
+      const {x,y}=pos(day);
+      flashes.push(`<g transform="translate(${n(x)} ${n(y)})"><use href="#landing" transform="scale(0)">${track('scale',[[land-.05,0],[land+.08,n(Math.min(1.6,.9+.07*Math.log2(1+day.units)))],[land+.6,0]])}</use></g>`);
+    }
+    const beats=[...new Set(flights.map(flight=>flight.beat))],pulse=beats.flatMap(beat=>[[beat+.02,17],[beat+.1,34],[beat+.45,17]]);
+    return `<defs><radialGradient id="spark-glow"><stop stop-color="${core}"/><stop offset=".35" stop-color="${glow}" stop-opacity=".8"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient><linearGradient id="spark-tail"><stop stop-color="${rim}" stop-opacity="0"/><stop offset="1" stop-color="${rim}"/></linearGradient><g id="spark"><circle r="10" fill="url(#spark-glow)"/><path d="M0 -3.8L-34 0L0 3.8Z" fill="url(#spark-tail)"/><circle r="4.2" fill="${core}" stroke="${rim}" stroke-width="1.6"/></g><g id="landing"><circle r="12" fill="url(#spark-glow)"/><path d="${raysPath(0,0,15,7,2.6)}" fill="${core}" stroke="${rim}" stroke-width=".9"/></g></defs>`
+      +`<g class="shoot" pointer-events="none"><circle cx="64" cy="230" r="17" fill="url(#spark-glow)">${track('r',pulse)}</circle>${flashes.join('')}${sparks.join('')}</g>`;
   }
   function novaDefs(design,p,animated) {
     const {gold,core,rim}=p.nova;
@@ -242,7 +325,7 @@ export function constellationEngine() {
     add(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-labelledby="const-title const-desc" data-design="${design}" data-theme="${theme}" data-source="${model.source}" data-cells="371" data-active="${model.active.length}" data-streaks="${model.streaks.length}" data-events="${model.visibleEvents.length}">`);
     add(`<title id="const-title">${esc(title)} · ${esc(theme)} · ${esc(label)}</title><desc id="const-desc">${esc(description)}</desc>`);
     add(`<defs><linearGradient id="back" x1="0" x2="1" y1="0" y2="1"><stop stop-color="${p.bg}"/><stop offset=".7" stop-color="${p.bg2}"/><stop offset="1" stop-color="${p.bg}"/></linearGradient><linearGradient id="ribbon" x1="0" x2="1"><stop stop-color="${p.accent}" stop-opacity=".2"/><stop offset=".55" stop-color="${p.accent}"/><stop offset="1" stop-color="${p.flame}"/></linearGradient><radialGradient id="halo"><stop stop-color="${p.accent}" stop-opacity=".4"/><stop offset="1" stop-color="${p.accent}" stop-opacity="0"/></radialGradient><filter id="soft"><feGaussianBlur stdDeviation="2.8"/></filter>`);
-    add(`<style><![CDATA[text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}.active-day:focus .focus,.active-day:hover .focus{stroke-width:2.1;stroke-opacity:1}.active-day{cursor:pointer}.ambient{opacity:.5}.beam{opacity:.66}.shoot{opacity:1}@keyframes breathe{0%,100%{opacity:.65}50%{opacity:1}}@keyframes reveal{0%{opacity:.12;transform:scale(.6)}10%,100%{opacity:1;transform:scale(1)}}@keyframes flare{0%,100%{opacity:.75}50%{opacity:1}}.twinkle{animation:breathe 4.4s ease-in-out infinite}.data-star{transform-box:fill-box;transform-origin:center}@media(prefers-reduced-motion:reduce){*{animation:none!important}.beam,.shoot{display:none!important}.data-star{opacity:1!important;transform:none!important}}]]></style></defs>`);
+    add(`<style><![CDATA[text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}.active-day:focus .focus,.active-day:hover .focus{stroke-width:2.1;stroke-opacity:1}.active-day{cursor:pointer}.ambient{opacity:.5}.beam{opacity:.66}.shoot{opacity:1}@keyframes breathe{0%,100%{opacity:.65}50%{opacity:1}}@keyframes reveal{0%{opacity:.12;transform:scale(.6)}10%,100%{opacity:1;transform:scale(1)}}@keyframes flare{0%,100%{opacity:.75}50%{opacity:1}}.twinkle{animation:breathe 4.4s ease-in-out infinite}.data-star{transform-box:fill-box;transform-origin:center}@media(prefers-reduced-motion:reduce){*{animation:none!important}.beam,.shoot{display:none!important}.data-star${design==='cartographer'&&animated?',.aim':''}{opacity:1!important;transform:none!important}}]]></style></defs>`);
     add(`<rect width="1200" height="390" rx="19" fill="url(#back)"/><rect x="9" y="9" width="1182" height="372" rx="13" fill="none" stroke="${p.line}" stroke-opacity="${p.paper?'.7':'.55'}"/>`);
     if(theme==='night'){
       add(`<ellipse cx="765" cy="160" rx="385" ry="160" fill="url(#halo)" opacity=".24"/><path d="M455 20 C690 -20 970 100 1180 23" fill="none" stroke="${p.accent}" stroke-opacity=".12" stroke-width="35"/>`);
@@ -264,56 +347,34 @@ export function constellationEngine() {
       }
     }
     // Distinct mechanics for cartographer and starforge are authored below the lattice.
-    if(design==='cartographer'){
-      // Telescope stays OUTSIDE the contribution positions; the eyepiece aims to the moving scan.
-      add(`<g transform="translate(34 165)" stroke="${p.sub}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 34 L43 4 L58 20 L27 50 Z" fill="${p.paper?'#d6e6dc':'#203d59'}"/><path d="M7 30 L17 40 M55 13 L65 23" stroke-width="5"/><circle cx="37" cy="31" r="7" fill="${p.flame}" stroke="${p.flame}"/><path d="M37 38 L19 72 M37 38 L55 72 M19 72 H55"/><path d="M6 76 H68" stroke-opacity=".45"/><circle cx="37" cy="31" r="2.4" fill="${p.text}"/></g>`);
-      if(animated){
-        add(`<g class="beam" pointer-events="none"><path d="M149 131 L172 131 L178 285 L143 285 Z" fill="${p.accent}" opacity=".11"/><path d="M${SCAN_X} 133 V282" stroke="${p.accent}" stroke-opacity=".58" stroke-width="1.6" stroke-dasharray="3 6"/><animateTransform attributeName="transform" type="translate" values="0 0;${SCAN_TRAVEL} 0;${SCAN_TRAVEL} 0" keyTimes="0;.82;1" dur="16s" repeatCount="indefinite"/></g>`);
-      }
-    }
-    const forgeArrivals=new Map();
+    const monthLabels=[];let last='';for(let c=0;c<COLS;c++){const d=model.cells[c*7].date,month=d.slice(0,7);if(month!==last){const dd=new Date(d+'T00:00:00Z');if(c>0)monthLabels.push({c,text:dd.toLocaleString('en-GB',{month:'short',timeZone:'UTC'}).toUpperCase()});last=month;}}
     const novas=new Set(model.supernovae.map(d=>d.date)),novaDays=[...model.supernovae].sort((a,b)=>a.index-b.index);
-    const flights=design==='comet'&&animated?scheduleFlights(model.streaks):[];
+    const flights=!animated?[]:design==='comet'?scheduleFlights(model.streaks):design==='starforge'?forgeFlights(model,novas):[];
+    const landings=new Map(design==='starforge'?flights.map(flight=>[flight.day.date,flight.land]):[]);
     let bursts=new Map();
     if(design==='comet'&&animated){
       // A supernova outside every run has no comet to wait for, so it blooms at its place in the year.
       const arrivals=cometArrivals(flights);
       for(const day of novaDays)bursts.set(day.date,arrivals.get(day.date)??1.5+day.index/370*12);
     }else if(design==='cartographer'&&animated){
-      bursts=spaceBursts(novaDays,day=>(pos(day).x-SCAN_X)/SCAN_TRAVEL*SCAN_SECONDS);
+      bursts=spaceBursts(novaDays,scanMoment);
+    }else if(animated){
+      bursts=spaceBursts(novaDays,day=>landings.get(day.date));
+    }
+    if(design==='cartographer'){
+      // Telescope stays OUTSIDE the contribution positions; only its sight follows the moving scan.
+      add(telescope(p,animated&&telescopeAim(bursts,novaDays)));
     }
     if(design==='starforge'){
       add(`<g transform="translate(35 193)" stroke="${p.sub}" stroke-width="2" stroke-linejoin="round" fill="none"><path d="M6 50 L45 50 L55 68 L2 68 Z" fill="${p.paper?'#e3d6c0':'#253c54'}"/><path d="M14 47 L21 25 L38 25 L46 47 Z" fill="${p.paper?'#dccbb3':'#193148'}"/><path d="M19 42 Q28 28 39 42" stroke="${p.flame}" stroke-width="4"/><path d="M28 13 V24 M15 18 L22 26 M41 18 L35 26" stroke="${p.flame}" stroke-width="2"/><path d="M11 70 L7 80 M45 70 L50 80"/><circle cx="28" cy="37" r="3" fill="${p.flame}" stroke="none"/></g>`);
-      if(animated){
-        // One visible flight per active date, never a fabricated event/extra cell.
-        // Cap replay for a bounded SVG size; every recorded day still stays illuminated.
-        // Supernova days always fly, on top of the cap for ordinary days.
-        const ordinary=model.active.filter(d=>!novas.has(d.date)),stride=Math.ceil(ordinary.length/95);
-        const picked=[...ordinary.filter((d,i)=>i%stride===0),...model.supernovae].sort((a,b)=>a.index-b.index);
-        const landing=j=>1.4+j*12/Math.max(1,picked.length);
-        bursts=spaceBursts(novaDays,day=>landing(picked.indexOf(day)));
-        for(let j=0;j<picked.length;j++){
-          const day=picked[j],target=pos(day),from={x:64,y:233},bend=72+(j%6)*8;
-          const path=`M${from.x} ${from.y} Q${n((from.x+target.x)/2)} ${n(Math.min(from.y,target.y)-bend)} ${n(target.x)} ${n(target.y)}`;
-          if(novas.has(day.date)){
-            const at=bursts.get(day.date),launch=Math.max(.05,at-1.35);
-            add(`<g class="shoot" data-target="${day.date}" opacity="0"><use href="#nova-spark"/><animateMotion path="${path}" rotate="auto" dur="16s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;${(launch/LOOP).toFixed(4)};${(at/LOOP).toFixed(4)};1"/>${track('opacity',[[launch,0],[launch+.1,1],[at,1],[at+.05,0]])}</g>`);
-            continue;
-          }
-          const finish=landing(j),begin=finish-.75;
-          const t0=(begin/LOOP).toFixed(4),tm=((begin+.35)/LOOP).toFixed(4),t1=(finish/LOOP).toFixed(4);
-          forgeArrivals.set(day.date,finish);
-          add(`<circle class="shoot" data-target="${day.date}" r="${n(2+day.level*.3)}" fill="${p.flame}" opacity="0"><animateMotion path="${path}" dur="16s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;${t0};${t1};1"/><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;${t0};${tm};${t1};1" dur="16s" repeatCount="indefinite"/></circle>`);
-        }
-      }
     }
     // Supernova glow, label leader and bursts sit under the stars, so neighbouring dates stay readable.
     const settle=day=>{
       const at=bursts.get(day.date);
-      if(at===undefined)return '';
-      // A comet's star keeps glowing across the loop and only cools while the comet approaches.
-      return track('opacity',design==='comet'?[[at-3,1],[at-1,.4],[at,.4],[at+.12,1]]:[[at,.5],[at+.12,1]]);
+      // A comet's star cools while the comet approaches. In the other designs it stays fully gold throughout.
+      return design==='comet'&&at!==undefined?track('opacity',[[at-3,1],[at-1,.4],[at,.4],[at+.12,1]]):'';
     };
+    if(design==='cartographer'&&animated)add(surveyLayer(model,novas,p));
     const bestLabel=novas.size?novaLabel(model.supernovae[0],official,p):null;
     if(novas.size){
       add(novaDefs(design,p,animated));
@@ -326,8 +387,8 @@ export function constellationEngine() {
     add(`<text x="39" y="72" font-size="30" font-weight="750" letter-spacing="-.8" fill="${p.text}">${title}</text>`);
     add(`<text x="40" y="94" font-size="12.3" fill="${p.muted}">${esc(subtitle)}</text>`);
     add(`<text x="1163" y="92" text-anchor="end" font-size="11" fill="${p.muted}">53 WEEKS  ·  SUN → SAT  ·  UTC</text>`);
-    const monthLabels=[];let last='';for(let c=0;c<COLS;c++){const d=model.cells[c*7].date,month=d.slice(0,7);if(month!==last){const dd=new Date(d+'T00:00:00Z');if(c>0)monthLabels.push({c,text:dd.toLocaleString('en-GB',{month:'short',timeZone:'UTC'}).toUpperCase()});last=month;}}
     for(const item of monthLabels)add(`<text x="${n(X+item.c*STEP)}" y="125" font-size="9.6" font-weight="700" letter-spacing=".8" fill="${p.muted}">${item.text}</text>`);
+    if(design==='cartographer'&&animated)add(monthTabs(monthLabels,p));
     for(const [r,t] of [[1,'MON'],[3,'WED'],[5,'FRI']])add(`<text x="113" y="${n(Y+r*VSTEP+10.4)}" font-size="9.4" font-weight="700" fill="${p.muted}">${t}</text>`);
     // Observed days: the only star symbols located INSIDE contribution cells.
     for(const day of model.active){const {x,y}=pos(day),colour=p.levels[day.level-1],size=starSize(day.units);
@@ -339,16 +400,18 @@ export function constellationEngine() {
       } else if(design==='comet'){
         add(`<circle class="data-star ${animated?'twinkle':''}" cx="${n(x)}" cy="${n(y)}" r="${n(size*.7)}" fill="${p.paper?p.text:'#f7fffa'}"/><path d="M${n(x)} ${n(y-size)} V${n(y+size)} M${n(x-size)} ${n(y)} H${n(x+size)}" stroke="${colour}" stroke-width="1.25"/>`);
       } else if(design==='cartographer'){
-        const moment=.03+day.col/52*.79,stop=Math.min(.98,moment+.02);
-        add(`<path class="data-star" d="${starPath(x,y,size,4)}" fill="${p.paper?p.text:'#eefaff'}" stroke="${colour}" stroke-width="1.3">${animated?`<animate attributeName="opacity" values=".17;.17;1;1" keyTimes="0;${moment.toFixed(4)};${stop.toFixed(4)};1" dur="16s" repeatCount="indefinite"/>`:''}</path><circle cx="${n(x)}" cy="${n(y)}" r="${n(size+1.4)}" stroke="${colour}" stroke-opacity=".6" stroke-width=".7" fill="none"/>`);
+        const at=scanMoment(day),look=`fill="${p.paper?p.text:'#eefaff'}" stroke="${colour}" stroke-width="1.3"`;
+        add(animated?`<g transform="translate(${n(x)} ${n(y)})"><path class="data-star" d="${starPath(0,0,size,4)}" ${look}>${track('opacity',[[at-.02,.3],[at+.03,1]])}${track('scale',[[at-.02,1],[at+.1,2],[at+.55,1]])}</path></g>`:`<path class="data-star" d="${starPath(x,y,size,4)}" ${look}></path>`);
+        add(`<circle cx="${n(x)}" cy="${n(y)}" r="${n(size+1.4)}" stroke="${colour}" stroke-opacity=".6" stroke-width=".7" fill="none"/>`);
       } else {
-        const arrival=forgeArrivals.get(day.date);
+        const arrival=landings.get(day.date);
         const reveal=arrival===undefined?'':`<animate attributeName='opacity' values='.25;.25;1;1' keyTimes='0;${(arrival/LOOP).toFixed(4)};${Math.min(.999,(arrival+.07)/LOOP).toFixed(4)};1' dur='16s' repeatCount='indefinite'/>`;
         add(`<circle cx="${n(x)}" cy="${n(y)}" r="${n(size+1.2)}" fill="none" stroke="${colour}" stroke-opacity=".68" stroke-width=".9"/><path class="data-star" d="${starPath(x,y,size,6)}" fill="${p.flame}" stroke="${p.paper?p.text:'#fff5cd'}" stroke-width=".7">${reveal}</path>`);
       }
       add(`<rect class="focus" x="${n(day.x-1)}" y="${n(day.y-1)}" width="${n(CELL+2)}" height="${n(CELL+2)}" rx="3" fill="none" stroke="${p.accent}" stroke-opacity="0"/><rect x="${n(day.x-2)}" y="${n(day.y-2)}" width="${n(CELL+4)}" height="${n(CELL+4)}" fill="transparent"/></a>`);
     }
     if(design==='comet'&&animated)add(cometLayer(flights,p));
+    if(design==='starforge'&&animated)add(forgeLayer(flights,bursts,p));
     if(bestLabel)add(bestLabel.tag);
     add(`<path d="M37 307 H1163" stroke="${p.line}" stroke-opacity=".5"/>`);
     if(design==='comet'){
