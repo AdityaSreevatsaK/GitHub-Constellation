@@ -6,7 +6,7 @@ The composite Action is implemented in action.yml and verified in the owner work
 
 It does **not** commit or push files. A consumer workflow must explicitly grant contents: write and publish its own output. The owner's separate profile repository has not been modified or installed.
 
-There is no versioned release tag yet. For a production consumer, pin uses to a reviewed full commit SHA rather than following master. Update that SHA only after reviewing a new release/commit.
+Any versioned releases are listed on the [releases page](https://github.com/AdityaSreevatsaK/GitHub-Constellation/releases). For a production consumer, pin uses to a reviewed full commit SHA rather than a tag or master. Update that SHA only after reviewing a new release/commit.
 
 ## Isolated consumer verification (recommended first)
 
@@ -77,6 +77,6 @@ Use the repository token by default. Never publish private-derived activity with
 
 The owner-calendar workflow in GitHub-Constellation updates only that repository's assets and README summary. It does not publish into a consumer's profile. Scheduled GitHub Actions may run later than the configured cron time. A failed collection stops the workflow before replacing the previous committed assets.
 
-The [MIT licence](../LICENSE) is included. A stable release has not yet been published; pin a reviewed full commit SHA.
+The [MIT licence](../LICENSE) is included. Check the [releases page](https://github.com/AdityaSreevatsaK/GitHub-Constellation/releases) for versions and their notes, and pin a reviewed full commit SHA.
 
 The hosted GIF Action supports Linux x64 / Python 3.11 with a hash-verified wheel lock. On unsupported hosted platforms use SVG-only where tested or the portable local CLI. New repositories may use a different Git object format; the public reference's native branch clone verifies the exact triggering revision. See [operations](OPERATIONS.md).
