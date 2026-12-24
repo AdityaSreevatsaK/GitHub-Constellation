@@ -28,7 +28,7 @@ The first post-PR #4 owner publication failed from concurrent master movement; s
 
 | Capability | State / boundary |
 |---|---|
-| Human visual acceptance | Partial: automated SVG playback passed on the PR #12 images, and automated GIF playback on images made before PR #12; human review of labels, contrast and narrow-width legibility remains. Engineering measurement recorded in PR #12, not the human review: small text, including the best-day label, is not readable at 324px wide |
+| Human visual acceptance | Partial: the owner's review on 24 December covered only the desktop light view of the consumer README, as recorded below this table. Desktop dark, mobile light and dark, and the still links remain. Automated SVG playback passed on the PR #12 images; automated GIF playback passed only on images made before PR #12, so live playback of the current GIFs is unchecked. Engineering measurement recorded in PR #12, not the human review: small text, including the best-day label, is not readable at 324px wide. The owner accepts this for v0.1.0 |
 | Python dependency security | Partial: Pillow 12.3.0 had 44 open Dependabot alerts (5 critical, 24 high, 15 medium). The PR #10 upgrade to 13.0.0 fixed 43. Only alert #44, CVE-2026-137940 (medium), remains open: it affects ImageMath, which this project does not use, and has no released fix |
 | Token/identity coverage | Repository token and invalid-token refusal verified; other accounts, permission/rate-limit live cases and private-inclusive visibility are not certified |
 | Versioned public release | No Git tag existed at the audit. [v0.1.0 notes](RELEASE_NOTES_v0.1.0.md) are prepared; publication needs explicit owner approval. See the [releases page](https://github.com/AdityaSreevatsaK/GitHub-Constellation/releases) for the current state |
@@ -37,11 +37,11 @@ The first post-PR #4 owner publication failed from concurrent master movement; s
 | Live v1 collector / arbitrary date range / Action as-of input | Not implemented; local official CLI supports as-of only |
 | Full supply-chain reproducibility | Partial: pinned Actions and hosted Python wheel hashes; OS/browser packages and portable local environments not fully hash-locked |
 
-HUMAN VISUAL REVIEW: PENDING OWNER FINDINGS
+**Human visual review, 24 December 2026 (partial):** the owner viewed the public [Constellation-Consumer-Test](https://github.com/AdityaSreevatsaK/Constellation-Consumer-Test) README on a desktop, in the light theme, using Microsoft Edge on Windows, and said: "I can see all of it. they look good". Not checked: desktop dark theme, mobile light and dark themes, and the still links.
 
 ## Priorities (in order)
 
-1. Human review of actual public README in desktop/mobile light/dark presentation, including the still alternatives for reduced motion; preserve all three mechanics and date-grid clarity. Attach dated observations or screenshots. Automated motion evidence is not a human legibility judgement.
+1. Human review of the views of the public consumer README not yet checked: desktop dark, mobile light, mobile dark, and the still links that serve as the reduced-motion alternative; preserve all three mechanics and date-grid clarity. Attach dated observations or screenshots. Automated motion evidence is not a human legibility judgement.
 2. Review release notes, current tags/releases, licence and security path. External acceptance and automated live playback of 4e45e5e passed on 24 December. If the accepted revision changes Action code after 4e45e5e, update the independent consumer pin and rerun both first. Obtain explicit release approval and publish v0.1.0 pre-release at the accepted SHA. See [operations](OPERATIONS.md).
 3. Keep CVE-2026-137940 under review and upgrade Pillow once a fix is released. Then update the external reference pin and the [consumer example](../examples/consumer-smoke.yml), and repeat external acceptance.
 4. Optional: enable consumer daily refresh only with agreement and after acceptance; improve mobile labels, reduce unnecessary browser provisioning, review Node-runtime deprecation notices for pinned Actions. Broaden platform and token coverage only with evidence and tests.

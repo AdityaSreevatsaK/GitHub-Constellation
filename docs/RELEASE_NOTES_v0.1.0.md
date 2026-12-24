@@ -56,16 +56,17 @@ All results are from 24 December 2026.
 
 The playback check detects movement. It does not judge legibility, contrast or labels.
 
-HUMAN VISUAL REVIEW: PENDING OWNER FINDINGS
+**Human visual review (partial):** on 24 December 2026 the owner looked at the independent repository's README on a desktop, in the light theme, using Microsoft Edge on Windows. The owner's words were: "I can see all of it. they look good". The desktop dark theme, mobile views in either theme and the still image links were not checked.
 
 ## Known limitations
 
 **Images:**
 
-- **Narrow screens:** small text, including the best-day label, is not readable when an image is shown 324 pixels wide, as on a phone. This was measured during development and is not part of the human visual review.
+- **Narrow screens:** small text, including the best-day label, is not readable when an image is shown 324 pixels wide, as on a phone. This was measured during development and is not part of the human visual review. The owner has accepted it for this pre-release.
 - **Busy weeks:** Celestial Cartographer's rings overlap when many nearby days are active.
 - **Starforge labels:** sparks briefly cross labels in flight.
 - **GIF motion:** GIFs run at two frames per second, so they show fewer frames of each burst than the animated SVGs.
+- **GIF playback on GitHub:** live playback of the current GIFs has not been checked, because the live check covers only the animated SVGs. The GIFs did pass their checks for dimensions, frames and 16-second duration when they were generated.
 - **Reduced motion:** GIFs cannot respond to a reduced-motion setting. Link to the still SVGs as the motionless alternative.
 
 **Data:**
